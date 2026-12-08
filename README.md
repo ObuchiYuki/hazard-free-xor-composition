@@ -4,9 +4,11 @@
 
 [![verify](https://github.com/ObuchiYuki/hazard-free-xor-composition/actions/workflows/verify.yml/badge.svg)](https://github.com/ObuchiYuki/hazard-free-xor-composition/actions/workflows/verify.yml)
 [![lean](https://github.com/ObuchiYuki/hazard-free-xor-composition/actions/workflows/lean.yml/badge.svg)](https://github.com/ObuchiYuki/hazard-free-xor-composition/actions/workflows/lean.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24968881.svg)](https://doi.org/10.5281/zenodo.24968881)
 
 **Author:** Yuki Obuchi  
 **First published:** 2026-12-08  
+**DOI:** [10.5281/zenodo.24968881](https://doi.org/10.5281/zenodo.24968881) (all versions)  
 **Status:** research note (not peer-reviewed). Theorem W and Corollary W′ are machine-checked in Lean 4 without any external theorem. Theorem S and Corollary S′ rely on Håstad's Theorem 7.1 (1998), which is not re-proved here; in Lean they are proved only as implications from a formal hypothesis stating that theorem. No human expert has reviewed the proofs.
 
 ## Setting
@@ -136,7 +138,7 @@ The full reference list, with the versions consulted, is at the end of [PROOF.md
 
 Use GitHub's "Cite this repository" button, or see [CITATION.cff](CITATION.cff).
 
-> Yuki Obuchi. *Shrinkage of Hazard-Free De Morgan Formulas, and Composition with Parity.* Research note, 2026. https://github.com/ObuchiYuki/hazard-free-xor-composition
+> Yuki Obuchi. *Shrinkage of Hazard-Free De Morgan Formulas, and Composition with Parity.* Research note, 2026. Zenodo. https://doi.org/10.5281/zenodo.24968881. https://github.com/ObuchiYuki/hazard-free-xor-composition
 
 ## Acknowledgments
 

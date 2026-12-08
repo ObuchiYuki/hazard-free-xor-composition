@@ -56,5 +56,5 @@
     "L. London Arazi, A. Shpilka. On the complexity of hazard-free formulas. ACM Transactions on Computation Theory 18(2), Article 17 (2026). arXiv:2411.09026.",
     "I. Dinur, O. Meir. Toward the KRW composition conjecture: cubic formula lower bounds via communication complexity. Computational Complexity 27(3) (2018), 375-462."
   ],
-  "version": "1.0.0"
+  "version": "1.0.1"
 }
