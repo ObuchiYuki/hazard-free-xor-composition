@@ -1,0 +1,575 @@
+== Statement
+== K3
+== Formula
+== Refine
+== Hastad
+== Simplify
+== Compose
+== Block
+== Xor
+== Balance
+== Tests
+== TestsHF
+== WStatement
+== Charge
+== Assemble
+== Survival
+== Birth
+== BirthBound
+== WCompose
+== BalanceDepth
+== WMain
+== HFExist
+== XorFormula
+== WExplicit
+== WClosed
+== TestsW
+== TestsXor4
+== AuditFix
+== SStatement
+== LhfBasic
+== TheoremS
+== CheckW2
+def HazardFree.TheoremW : Prop :=
+∃ C,
+  0 < C ∧
+    ∀ (k m : ℕ),
+      1 ≤ k →
+        1 ≤ m →
+          ∀ (f : (Fin k → Bool) → Bool),
+            ¬IsConstFn f → ↑(Lhf f) * ↑m ^ 2 / 2 ^ (C * √(↑k + Real.logb 2 (↑m + 1))) ≤ ↑(Lhf (compose f (xorFin m)))
+def HazardFree.CorWPrime : Prop :=
+∀ (ι : Type) [inst : Fintype ι] [inst_1 : DecidableEq ι] (h : (ι → Bool) → Bool) (F : Formula ι),
+  IsHF F h →
+    ∀ (p : ℝ),
+      0 < p →
+        p < 1 →
+          (Ex p fun ρ => ↑(Lhf (restrictFn h ρ))) ≤
+            qOf p / 2 * √↑F.litLeaves + qOf p ^ 2 / 8 * (↑F.depth * (↑F.depth + 2) * ↑F.litLeaves)
+def HazardFree.Lhf : {ι : Type} → ((ι → Bool) → Bool) → ℕ :=
+fun {ι} g => sInf {n | ∃ F, IsHF F g ∧ F.litLeaves = n}
+def HazardFree.wt : {ι : Type} → [Fintype ι] → ℝ → (ι → Option Bool) → ℝ :=
+fun {ι} [Fintype ι] p ρ =>
+  ∏ i,
+    match ρ i with
+    | none => p
+    | some val => (1 - p) / 2
+def HazardFree.Ex : {ι : Type} → [Fintype ι] → [DecidableEq ι] → ℝ → ((ι → Option Bool) → ℝ) → ℝ :=
+fun {ι} [Fintype ι] [DecidableEq ι] p X => ∑ ρ, wt p ρ * X ρ
+def HazardFree.qOf : ℝ → ℝ :=
+fun p => 2 * p / (1 - p)
+def HazardFree.Formula.depth : {ι : Type} → Formula ι → ℕ :=
+fun {ι} x => Formula.brecOn x Formula.depth._f
+def HazardFree.Formula.litLeaves : {ι : Type} → Formula ι → ℕ :=
+fun {ι} x => Formula.brecOn x Formula.litLeaves._f
+def HazardFree.IsHF : {ι : Type} → Formula ι → ((ι → Bool) → Bool) → Prop :=
+fun {ι} F h => ∀ (α : ι → K3), F.eval α = hfExt h α
+def HazardFree.hfExt : {ι : Type} → ((ι → Bool) → Bool) → (ι → K3) → K3 :=
+fun {ι} h α =>
+  if ∀ (y : ι → Bool), Res α y → h y = false then K3.zero
+  else if ∀ (y : ι → Bool), Res α y → h y = true then K3.one else K3.u
+def HazardFree.Res : {ι : Type} → (ι → K3) → (ι → Bool) → Prop :=
+fun {ι} α y => ∀ (i : ι), (α i).leI (K3.ofBool (y i))
+def HazardFree.compose : {κ β : Type} → ((κ → Bool) → Bool) → ((β → Bool) → Bool) → (κ × β → Bool) → Bool :=
+fun {κ β} f g Y => f fun i => g (blkB Y i)
+def HazardFree.blkB : {κ β : Type} → (κ × β → Bool) → κ → β → Bool :=
+fun {κ β} Y i j => Y (i, j)
+def HazardFree.xorFin : (m : ℕ) → (Fin m → Bool) → Bool :=
+fun m => xorOn (List.finRange m)
+def HazardFree.xorOn : {β : Type} → List β → (β → Bool) → Bool :=
+fun {β} L y => List.foldr (fun j acc => y j ^^ acc) false L
+def HazardFree.restrictFn : {ι : Type} → ((ι → Bool) → Bool) → (ι → Option Bool) → (ι → Bool) → Bool :=
+fun {ι} h ρ y => h (fillB ρ y)
+def HazardFree.fillB : {ι : Type} → (ι → Option Bool) → (ι → Bool) → ι → Bool :=
+fun {ι} ρ y i =>
+  match ρ i with
+  | some b => b
+  | none => y i
+def HazardFree.IsConstFn : {ι : Type} → ((ι → Bool) → Bool) → Prop :=
+fun {ι} g => ∃ c, ∀ (y : ι → Bool), g y = c
+def HazardFree.indR : Prop → ℝ :=
+fun P => if P then 1 else 0
+def HazardFree.HastadShrinkage : Prop :=
+∃ CH,
+  0 < CH ∧
+    ∀ (ι : Type) [inst : Fintype ι] [inst_1 : DecidableEq ι] (F : Formula ι),
+      F.constFree →
+        1 ≤ F.litLeaves →
+          ∃ G,
+            (∀ (ρ : ι → Option Bool), Reduces (Formula.restrict ρ F) (G ρ)) ∧
+              ∀ (p : ℝ),
+                0 < p →
+                  p < 1 →
+                    (Ex p fun ρ => ↑(G ρ).litLeaves) ≤
+                      CH *
+                        (p ^ 2 * (1 + Real.logb 2 (min (1 / p) ↑F.litLeaves) ^ (3 / 2)) * ↑F.litLeaves +
+                          p * √↑F.litLeaves)
+def HazardFree.TheoremS : Prop :=
+∃ c,
+  0 < c ∧
+    ∀ (k m : ℕ),
+      1 ≤ k →
+        1 ≤ m →
+          ∀ (f : (Fin k → Bool) → Bool),
+            ¬IsConstFn f →
+              c * ↑m ^ 2 * ↑(Lhf f) / (Real.logb 2 (2 * ↑k) ^ 2 * Real.logb 2 (2 * ↑m) ^ (3 / 2)) ≤
+                ↑(Lhf (compose f (xorFin m)))
+theoremS_of_hastad : HastadShrinkage → TheoremS
+theoremW : TheoremW
+corWPrime : CorWPrime
+@TestsW.Lhf_spec : ∀ {ι : Type} [Fintype ι] [DecidableEq ι] (g : (ι → Bool) → Bool),
+  (∃ F, IsHF F g ∧ F.litLeaves = Lhf g) ∧ ∀ (F : Formula ι), IsHF F g → Lhf g ≤ F.litLeaves
+@exists_constFree : ∀ {ι : Type} {F : Formula ι} {h : (ι → Bool) → Bool},
+  IsHF F h → ¬IsConstFn h → ∃ G, IsHF G h ∧ G.constFree ∧ G.leaves ≤ F.litLeaves
+@Lhf_eq_LhfU_LhfA : ∀ {ι : Type} [Fintype ι] [DecidableEq ι] {g : (ι → Bool) → Bool},
+  ¬IsConstFn g → LhfU g = Lhf g ∧ LhfA g = Lhf g
+@Lhf_restrictFn_live : ∀ {ι : Type} [Fintype ι] [inst : DecidableEq ι] (h : (ι → Bool) → Bool) (ρ : ι → Option Bool),
+  ∃ G, IsHF G (restrictFn h ρ) ∧ G.litLeaves = Lhf (restrictFn h ρ) ∧ ∀ i ∈ G.vars, ρ i = none
+'HazardFree.theoremW' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.corWPrime' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.TestsW.Lhf_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.TestsW.lit0_const' depends on axioms: [propext, Quot.sound]
+'HazardFree.TestsW.lit1_dep' depends on axioms: [propext, Quot.sound]
+'HazardFree.TestsW.one_le_Lhf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.TestsW.two_le_Lhf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.TestsW.Lhf_x1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.TestsW.Lhf_const2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.TestsW.and2_formula_isHF' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.TestsW.Lhf_and2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.TestsW.xor2F_isHF' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.TestsW.Lhf_xor2_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.TestsW.Lhf_xor2_ge2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.TestsW.compose_k1_m2' depends on axioms: [propext]
+'HazardFree.TestsW.compose_k2_m1' depends on axioms: [propext, Quot.sound]
+'HazardFree.TestsW.wt_sum_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.TestsW.Ex_fin1_star' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.TestsW.Ex_fin1_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.TestsW.Ex_fin1_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.TestsW.LhfAll_const2_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.TestsW.wtBad_sum_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.ce_spec' depends on axioms: [propext, Quot.sound]
+'HazardFree.exists_constFree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.Lhf_eq_LhfU_LhfA' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.vars_restrict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.Lhf_restrictFn_live' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.theoremS_of_hastad' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.prob_live_of_p' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.TestsW.sum_fin2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.TestsW.massX2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.TestsW.massY2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.TestsW.edgeMass2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.TestsW.Lhf_xor2_ge4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.TestsW.Lhf_xor2' depends on axioms: [propext, Classical.choice, Quot.sound]
+== PaperBridge
+== SPrime
+== CheckW3
+inductive HazardFree.RawFormula : Type → Type
+number of parameters: 1
+constructors:
+HazardFree.RawFormula.var : {ι : Type} → ι → HazardFree.RawFormula ι
+HazardFree.RawFormula.const : {ι : Type} → Bool → HazardFree.RawFormula ι
+HazardFree.RawFormula.not : {ι : Type} → HazardFree.RawFormula ι → HazardFree.RawFormula ι
+HazardFree.RawFormula.and : {ι : Type} → HazardFree.RawFormula ι → HazardFree.RawFormula ι → HazardFree.RawFormula ι
+HazardFree.RawFormula.or : {ι : Type} → HazardFree.RawFormula ι → HazardFree.RawFormula ι → HazardFree.RawFormula ι
+def HazardFree.RawFormula.leaves : {ι : Type} → HazardFree.RawFormula ι → ℕ :=
+fun {ι} x => HazardFree.RawFormula.brecOn x HazardFree.RawFormula.leaves._f
+def HazardFree.RawFormula.litLeaves : {ι : Type} → HazardFree.RawFormula ι → ℕ :=
+fun {ι} x => HazardFree.RawFormula.brecOn x HazardFree.RawFormula.litLeaves._f
+def HazardFree.RawFormula.depth : {ι : Type} → HazardFree.RawFormula ι → ℕ :=
+fun {ι} x => HazardFree.RawFormula.brecOn x HazardFree.RawFormula.depth._f
+def HazardFree.RawIsHF : {ι : Type} → HazardFree.RawFormula ι → ((ι → Bool) → Bool) → Prop :=
+fun {ι} F g => ∀ (α : ι → HazardFree.K3), F.eval α = HazardFree.hfExt g α
+def HazardFree.sizeFu : {ι : Type} → ((ι → Bool) → Bool) → ℕ :=
+fun {ι} g => sInf {n | ∃ F, HazardFree.RawIsHF F g ∧ F.leaves = n}
+def HazardFree.sizeFu0 : {ι : Type} → ((ι → Bool) → Bool) → ℕ :=
+fun {ι} g => if HazardFree.IsConstFn g then 0 else HazardFree.sizeFu g
+def HazardFree.TheoremW_sizeFu : Prop :=
+∃ C,
+  0 < C ∧
+    ∀ (k m : ℕ),
+      1 ≤ k →
+        1 ≤ m →
+          ∀ (f : (Fin k → Bool) → Bool),
+            ¬HazardFree.IsConstFn f →
+              ↑(HazardFree.sizeFu f) * ↑m ^ 2 / 2 ^ (C * √(↑k + Real.logb 2 (↑m + 1))) ≤
+                ↑(HazardFree.sizeFu (HazardFree.compose f (HazardFree.xorFin m)))
+def HazardFree.CorWPrime_raw : Prop :=
+∀ (ι : Type) [inst : Fintype ι] [inst_1 : DecidableEq ι] (h : (ι → Bool) → Bool) (F : HazardFree.RawFormula ι),
+  HazardFree.RawIsHF F h →
+    ∀ (p : ℝ),
+      0 < p →
+        p < 1 →
+          (HazardFree.Ex p fun ρ => ↑(HazardFree.sizeFu0 (HazardFree.restrictFn h ρ))) ≤
+            HazardFree.qOf p / 2 * √↑F.litLeaves + HazardFree.qOf p ^ 2 / 8 * (↑F.depth * (↑F.depth + 2) * ↑F.litLeaves)
+def HazardFree.CorSPrime : Prop :=
+∃ C,
+  0 < C ∧
+    ∀ (ι : Type) [inst : Fintype ι] [inst_1 : DecidableEq ι] (h : (ι → Bool) → Bool),
+      ¬HazardFree.IsConstFn h →
+        ∀ (p : ℝ),
+          0 < p →
+            p ≤ 1 →
+              (HazardFree.Ex p fun ρ => ↑(HazardFree.Lhf (HazardFree.restrictFn h ρ))) ≤
+                C *
+                  (p ^ 2 * (1 + Real.logb 2 (min (1 / p) ↑(HazardFree.Lhf h)) ^ (3 / 2)) * ↑(HazardFree.Lhf h) +
+                    p * √↑(HazardFree.Lhf h))
+@HazardFree.sizeFu_eq_Lhf : ∀ {ι : Type} [Fintype ι] [DecidableEq ι] {g : (ι → Bool) → Bool},
+  ¬HazardFree.IsConstFn g → HazardFree.sizeFu g = HazardFree.Lhf g
+HazardFree.theoremW_sizeFu : HazardFree.TheoremW_sizeFu
+HazardFree.corWPrime_raw : HazardFree.CorWPrime_raw
+HazardFree.corSPrime_of_hastad : HazardFree.HastadShrinkage → HazardFree.CorSPrime
+'HazardFree.RawFormula.eval_toNNF' depends on axioms: [propext]
+'HazardFree.RawFormula.leaves_toNNF' depends on axioms: [propext]
+'HazardFree.RawFormula.litLeaves_toNNF' depends on axioms: [propext]
+'HazardFree.RawFormula.depth_toNNF' depends on axioms: [propext]
+'HazardFree.Formula.eval_toRaw' depends on axioms: [propext]
+'HazardFree.Formula.leaves_toRaw' depends on axioms: [propext]
+'HazardFree.sizeFu_eq_Lhf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.sizeFu0_eq_Lhf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.compose_xor_nonconst' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.theoremW_sizeFu' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.corWPrime_raw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.corSPrime_of_hastad' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.TestsW.sizeFu_const_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.TestsW.sizeFu0_const_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+== RestrictSub
+== PaperQuant
+== TestsS
+== CheckW4
+def HazardFree.CorSPrime : Prop :=
+∃ C,
+  0 < C ∧
+    ∀ (ι : Type) [inst : Fintype ι] [inst_1 : DecidableEq ι] (h : (ι → Bool) → Bool),
+      ¬HazardFree.IsConstFn h →
+        ∀ (p : ℝ),
+          0 < p →
+            p ≤ 1 →
+              (HazardFree.Ex p fun ρ => ↑(HazardFree.Lhf (HazardFree.restrictFn h ρ))) ≤
+                C *
+                  (p ^ 2 * (1 + Real.logb 2 (min (1 / p) ↑(HazardFree.Lhf h)) ^ (3 / 2)) * ↑(HazardFree.Lhf h) +
+                    p * √↑(HazardFree.Lhf h))
+def HazardFree.RawFormula.constFree : {ι : Type} → HazardFree.RawFormula ι → Prop :=
+fun {ι} x => HazardFree.RawFormula.brecOn x HazardFree.RawFormula.constFree._f
+def HazardFree.sizeFuA : {ι : Type} → ((ι → Bool) → Bool) → ℕ :=
+fun {ι} g => sInf {n | ∃ F, HazardFree.RawIsHF F g ∧ F.constFree ∧ F.leaves = n}
+def HazardFree.TheoremW_question : Prop :=
+∃ C,
+  0 < C ∧
+    ∀ (k m : ℕ),
+      1 ≤ k →
+        1 ≤ m →
+          ∀ (f : (Fin k → Bool) → Bool),
+            ¬HazardFree.IsConstFn f →
+              ↑(HazardFree.sizeFu f) * ↑(HazardFree.sizeFu (HazardFree.xorFin m)) /
+                  2 ^ (C * √(↑k + Real.logb 2 (↑m + 1))) ≤
+                ↑(HazardFree.sizeFu (HazardFree.compose f (HazardFree.xorFin m)))
+def HazardFree.TheoremW_questionA : Prop :=
+∃ C,
+  0 < C ∧
+    ∀ (k m : ℕ),
+      1 ≤ k →
+        1 ≤ m →
+          ∀ (f : (Fin k → Bool) → Bool),
+            ¬HazardFree.IsConstFn f →
+              ↑(HazardFree.sizeFuA f) * ↑(HazardFree.sizeFuA (HazardFree.xorFin m)) /
+                  2 ^ (C * √(↑k + Real.logb 2 (↑m + 1))) ≤
+                ↑(HazardFree.sizeFuA (HazardFree.compose f (HazardFree.xorFin m)))
+def HazardFree.TheoremS_sizeFu : Prop :=
+∃ c,
+  0 < c ∧
+    ∀ (k m : ℕ),
+      1 ≤ k →
+        1 ≤ m →
+          ∀ (f : (Fin k → Bool) → Bool),
+            ¬HazardFree.IsConstFn f →
+              c * ↑m ^ 2 * ↑(HazardFree.sizeFu f) / (Real.logb 2 (2 * ↑k) ^ 2 * Real.logb 2 (2 * ↑m) ^ (3 / 2)) ≤
+                ↑(HazardFree.sizeFu (HazardFree.compose f (HazardFree.xorFin m)))
+def HazardFree.TheoremS_sizeFuA : Prop :=
+∃ c,
+  0 < c ∧
+    ∀ (k m : ℕ),
+      1 ≤ k →
+        1 ≤ m →
+          ∀ (f : (Fin k → Bool) → Bool),
+            ¬HazardFree.IsConstFn f →
+              c * ↑m ^ 2 * ↑(HazardFree.sizeFuA f) / (Real.logb 2 (2 * ↑k) ^ 2 * Real.logb 2 (2 * ↑m) ^ (3 / 2)) ≤
+                ↑(HazardFree.sizeFuA (HazardFree.compose f (HazardFree.xorFin m)))
+def HazardFree.CorSPrime_sizeFu : Prop :=
+∃ C,
+  0 < C ∧
+    ∀ (ι : Type) [inst : Fintype ι] [inst_1 : DecidableEq ι] (h : (ι → Bool) → Bool),
+      ¬HazardFree.IsConstFn h →
+        ∀ (p : ℝ),
+          0 < p →
+            p ≤ 1 →
+              (HazardFree.Ex p fun ρ => ↑(HazardFree.sizeFu0 (HazardFree.restrictFn h ρ))) ≤
+                C *
+                  (p ^ 2 * (1 + Real.logb 2 (min (1 / p) ↑(HazardFree.sizeFu h)) ^ (3 / 2)) * ↑(HazardFree.sizeFu h) +
+                    p * √↑(HazardFree.sizeFu h))
+def HazardFree.fillSub : {ι : Type} → (ρ : ι → Option Bool) → ({ i // ρ i = none } → Bool) → ι → Bool :=
+fun {ι} ρ z i =>
+  match hρ : ρ i with
+  | some b => b
+  | none => z ⟨i, hρ⟩
+def HazardFree.restrictSubFn : {ι : Type} →
+  ((ι → Bool) → Bool) → (ρ : ι → Option Bool) → ({ i // ρ i = none } → Bool) → Bool :=
+fun {ι} h ρ z => h (HazardFree.fillSub ρ z)
+def HazardFree.Formula.toSub : {ι : Type} →
+  (ρ : ι → Option Bool) → HazardFree.Formula ι → HazardFree.Formula { i // ρ i = none } :=
+fun {ι} ρ x => HazardFree.Formula.brecOn x (HazardFree.Formula.toSub._f ρ)
+def HazardFree.extK : {ι : Type} → (ρ : ι → Option Bool) → ({ i // ρ i = none } → HazardFree.K3) → ι → HazardFree.K3 :=
+fun {ι} ρ β i => if hρ : ρ i = none then β ⟨i, hρ⟩ else HazardFree.K3.zero
+def HazardFree.TestsS.HastadShrinkageVar0Prop : Prop :=
+(HazardFree.Formula.var 0).constFree ∧
+  1 ≤ (HazardFree.Formula.var 0).litLeaves ∧
+    ∃ G,
+      (∀ (ρ : Fin 1 → Option Bool),
+          HazardFree.Reduces (HazardFree.Formula.restrict ρ (HazardFree.Formula.var 0)) (G ρ)) ∧
+        ∀ (p : ℝ),
+          0 < p →
+            p < 1 →
+              (HazardFree.Ex p fun ρ => ↑(G ρ).litLeaves) ≤
+                1 *
+                  (p ^ 2 * (1 + Real.logb 2 (min (1 / p) ↑(HazardFree.Formula.var 0).litLeaves) ^ (3 / 2)) *
+                      ↑(HazardFree.Formula.var 0).litLeaves +
+                    p * √↑(HazardFree.Formula.var 0).litLeaves)
+def HazardFree.Formula.constFree : {ι : Type} → HazardFree.Formula ι → Prop :=
+fun {ι} x => HazardFree.Formula.brecOn x HazardFree.Formula.constFree._f
+def HazardFree.Reduces : {ι : Type} → [DecidableEq ι] → HazardFree.Formula ι → HazardFree.Formula ι → Prop :=
+fun {ι} [DecidableEq ι] => Relation.ReflTransGen HazardFree.Step
+inductive HazardFree.Step : {ι : Type} → [DecidableEq ι] → HazardFree.Formula ι → HazardFree.Formula ι → Prop
+number of parameters: 2
+constructors:
+HazardFree.Step.or_zero_l : ∀ {ι : Type} [inst : DecidableEq ι] (H : HazardFree.Formula ι),
+  HazardFree.Step ((HazardFree.Formula.const false).or H) H
+HazardFree.Step.or_zero_r : ∀ {ι : Type} [inst : DecidableEq ι] (H : HazardFree.Formula ι),
+  HazardFree.Step (H.or (HazardFree.Formula.const false)) H
+HazardFree.Step.or_one_l : ∀ {ι : Type} [inst : DecidableEq ι] (H : HazardFree.Formula ι),
+  HazardFree.Step ((HazardFree.Formula.const true).or H) (HazardFree.Formula.const true)
+HazardFree.Step.or_one_r : ∀ {ι : Type} [inst : DecidableEq ι] (H : HazardFree.Formula ι),
+  HazardFree.Step (H.or (HazardFree.Formula.const true)) (HazardFree.Formula.const true)
+HazardFree.Step.and_one_l : ∀ {ι : Type} [inst : DecidableEq ι] (H : HazardFree.Formula ι),
+  HazardFree.Step ((HazardFree.Formula.const true).and H) H
+HazardFree.Step.and_one_r : ∀ {ι : Type} [inst : DecidableEq ι] (H : HazardFree.Formula ι),
+  HazardFree.Step (H.and (HazardFree.Formula.const true)) H
+HazardFree.Step.and_zero_l : ∀ {ι : Type} [inst : DecidableEq ι] (H : HazardFree.Formula ι),
+  HazardFree.Step ((HazardFree.Formula.const false).and H) (HazardFree.Formula.const false)
+HazardFree.Step.and_zero_r : ∀ {ι : Type} [inst : DecidableEq ι] (H : HazardFree.Formula ι),
+  HazardFree.Step (H.and (HazardFree.Formula.const false)) (HazardFree.Formula.const false)
+HazardFree.Step.or_var_l : ∀ {ι : Type} [inst : DecidableEq ι] (i : ι) (H : HazardFree.Formula ι),
+  HazardFree.Step ((HazardFree.Formula.var i).or H)
+    ((HazardFree.Formula.var i).or (HazardFree.Formula.setVar i false H))
+HazardFree.Step.or_var_r : ∀ {ι : Type} [inst : DecidableEq ι] (i : ι) (H : HazardFree.Formula ι),
+  HazardFree.Step (H.or (HazardFree.Formula.var i))
+    ((HazardFree.Formula.setVar i false H).or (HazardFree.Formula.var i))
+HazardFree.Step.or_nvar_l : ∀ {ι : Type} [inst : DecidableEq ι] (i : ι) (H : HazardFree.Formula ι),
+  HazardFree.Step ((HazardFree.Formula.nvar i).or H)
+    ((HazardFree.Formula.nvar i).or (HazardFree.Formula.setVar i true H))
+HazardFree.Step.or_nvar_r : ∀ {ι : Type} [inst : DecidableEq ι] (i : ι) (H : HazardFree.Formula ι),
+  HazardFree.Step (H.or (HazardFree.Formula.nvar i))
+    ((HazardFree.Formula.setVar i true H).or (HazardFree.Formula.nvar i))
+HazardFree.Step.and_var_l : ∀ {ι : Type} [inst : DecidableEq ι] (i : ι) (H : HazardFree.Formula ι),
+  HazardFree.Step ((HazardFree.Formula.var i).and H)
+    ((HazardFree.Formula.var i).and (HazardFree.Formula.setVar i true H))
+HazardFree.Step.and_var_r : ∀ {ι : Type} [inst : DecidableEq ι] (i : ι) (H : HazardFree.Formula ι),
+  HazardFree.Step (H.and (HazardFree.Formula.var i))
+    ((HazardFree.Formula.setVar i true H).and (HazardFree.Formula.var i))
+HazardFree.Step.and_nvar_l : ∀ {ι : Type} [inst : DecidableEq ι] (i : ι) (H : HazardFree.Formula ι),
+  HazardFree.Step ((HazardFree.Formula.nvar i).and H)
+    ((HazardFree.Formula.nvar i).and (HazardFree.Formula.setVar i false H))
+HazardFree.Step.and_nvar_r : ∀ {ι : Type} [inst : DecidableEq ι] (i : ι) (H : HazardFree.Formula ι),
+  HazardFree.Step (H.and (HazardFree.Formula.nvar i))
+    ((HazardFree.Formula.setVar i false H).and (HazardFree.Formula.nvar i))
+HazardFree.Step.andL : ∀ {ι : Type} [inst : DecidableEq ι] {F F' : HazardFree.Formula ι} (G : HazardFree.Formula ι),
+  HazardFree.Step F F' → HazardFree.Step (F.and G) (F'.and G)
+HazardFree.Step.andR : ∀ {ι : Type} [inst : DecidableEq ι] (F : HazardFree.Formula ι) {G G' : HazardFree.Formula ι},
+  HazardFree.Step G G' → HazardFree.Step (F.and G) (F.and G')
+HazardFree.Step.orL : ∀ {ι : Type} [inst : DecidableEq ι] {F F' : HazardFree.Formula ι} (G : HazardFree.Formula ι),
+  HazardFree.Step F F' → HazardFree.Step (F.or G) (F'.or G)
+HazardFree.Step.orR : ∀ {ι : Type} [inst : DecidableEq ι] (F : HazardFree.Formula ι) {G G' : HazardFree.Formula ι},
+  HazardFree.Step G G' → HazardFree.Step (F.or G) (F.or G')
+def HazardFree.Formula.restrict : {ι : Type} → (ι → Option Bool) → HazardFree.Formula ι → HazardFree.Formula ι :=
+fun {ι} ρ x => HazardFree.Formula.brecOn x (HazardFree.Formula.restrict._f ρ)
+def HazardFree.Formula.setVar : {ι : Type} → [DecidableEq ι] → ι → Bool → HazardFree.Formula ι → HazardFree.Formula ι :=
+fun {ι} [DecidableEq ι] i b x => HazardFree.Formula.brecOn x (HazardFree.Formula.setVar._f i b)
+def HazardFree.Formula.leaves : {ι : Type} → HazardFree.Formula ι → ℕ :=
+fun {ι} x => HazardFree.Formula.brecOn x HazardFree.Formula.leaves._f
+def HazardFree.LhfU : {ι : Type} → ((ι → Bool) → Bool) → ℕ :=
+fun {ι} g => sInf {n | ∃ F, HazardFree.IsHF F g ∧ F.leaves = n}
+def HazardFree.LhfA : {ι : Type} → ((ι → Bool) → Bool) → ℕ :=
+fun {ι} g => sInf {n | ∃ F, HazardFree.IsHF F g ∧ F.constFree ∧ F.leaves = n}
+def HazardFree.Formula.vars : {ι : Type} → [DecidableEq ι] → HazardFree.Formula ι → Finset ι :=
+fun {ι} [DecidableEq ι] x => HazardFree.Formula.brecOn x HazardFree.Formula.vars._f
+HazardFree.corSPrime_of_hastad : HazardFree.HastadShrinkage → HazardFree.CorSPrime
+@HazardFree.sizeFuA_eq_sizeFu : ∀ {ι : Type} [Fintype ι] [DecidableEq ι] {g : (ι → Bool) → Bool},
+  ¬HazardFree.IsConstFn g → HazardFree.sizeFuA g = HazardFree.sizeFu g
+@HazardFree.sizeFuA_eq_Lhf : ∀ {ι : Type} [Fintype ι] [DecidableEq ι] {g : (ι → Bool) → Bool},
+  ¬HazardFree.IsConstFn g → HazardFree.sizeFuA g = HazardFree.Lhf g
+@HazardFree.xorFin_nonconst : ∀ {m : ℕ}, 1 ≤ m → ¬HazardFree.IsConstFn (HazardFree.xorFin m)
+@HazardFree.sizeFu_xorFin_le : ∀ {m : ℕ}, 1 ≤ m → HazardFree.sizeFu (HazardFree.xorFin m) ≤ 2 * m ^ 2
+HazardFree.theoremW_question : HazardFree.TheoremW_question
+HazardFree.theoremW_questionA : HazardFree.TheoremW_questionA
+HazardFree.theoremS_sizeFu_of_hastad : HazardFree.HastadShrinkage → HazardFree.TheoremS_sizeFu
+HazardFree.theoremS_sizeFuA_of_hastad : HazardFree.HastadShrinkage → HazardFree.TheoremS_sizeFuA
+HazardFree.corSPrime_sizeFu_of_hastad : HazardFree.HastadShrinkage → HazardFree.CorSPrime_sizeFu
+@HazardFree.hfExt_restrictSubFn : ∀ {ι : Type} (h : (ι → Bool) → Bool) (ρ : ι → Option Bool) (α : ι → HazardFree.K3),
+  (∀ (i : ι) (c : Bool), ρ i = some c → α i = HazardFree.K3.ofBool c) →
+    (HazardFree.hfExt (HazardFree.restrictSubFn h ρ) fun j => α ↑j) = HazardFree.hfExt h α
+@HazardFree.Lhf_restrictFn_eq_restrictSubFn : ∀ {ι : Type} [Fintype ι] [DecidableEq ι] (h : (ι → Bool) → Bool)
+  (ρ : ι → Option Bool), HazardFree.Lhf (HazardFree.restrictFn h ρ) = HazardFree.Lhf (HazardFree.restrictSubFn h ρ)
+@HazardFree.Ex_one : ∀ {ι : Type} [inst : Fintype ι] [inst_1 : DecidableEq ι] (X : (ι → Option Bool) → ℝ),
+  HazardFree.Ex 1 X = X fun x => none
+'HazardFree.Lhf_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.lit0_const' depends on axioms: [propext, Quot.sound]
+'HazardFree.lit1_dep' depends on axioms: [propext, Quot.sound]
+'HazardFree.one_le_Lhf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.two_le_Lhf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.theoremS_of_hastad' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.restrictFn_allStar' does not depend on any axioms
+'HazardFree.wt_one_allStar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.wt_one_of_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.Ex_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.corSPrime_of_hastad' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.Formula.toRaw_constFree' does not depend on any axioms
+'HazardFree.sizeFuA_eq_sizeFu' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.sizeFuA_eq_Lhf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.xorFin_nonconst' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.sizeFu_xorFin_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.theoremW_question' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.theoremW_questionA' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.theoremS_sizeFu_of_hastad' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.theoremS_sizeFuA_of_hastad' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.corSPrime_sizeFu_of_hastad' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.fillSub_fixed' depends on axioms: [propext]
+'HazardFree.fillSub_live' depends on axioms: [propext]
+'HazardFree.hfExt_restrictSubFn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.Formula.eval_toSub' depends on axioms: [propext]
+'HazardFree.Formula.litLeaves_toSub' depends on axioms: [propext, Quot.sound]
+'HazardFree.Lhf_restrictFn_eq_restrictSubFn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.TestsS.hastadShrinkageVar0' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.TestsS.step_var_none' does not depend on any axioms
+'HazardFree.TestsS.reduces_var_eq' does not depend on any axioms
+'HazardFree.TestsS.badReduces_var0_const' depends on axioms: [propext]
+'HazardFree.TestsS.reduces_var0_not_const' depends on axioms: [propext]
+'HazardFree.TestsS.P1b_step' depends on axioms: [propext]
+'HazardFree.TestsS.qOf_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.TestsS.qOf_third' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.TestsS.depth_example' depends on axioms: [propext]
+'HazardFree.TestsS.depth_leaf' depends on axioms: [propext]
+'HazardFree.TestsS.x1_nonconst' depends on axioms: [propext]
+'HazardFree.TestsS.sizeFu_x1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.TestsS.sizeFuA_x1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.TestsS.sizeFu_xor2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.TestsS.sizeFuA_xor2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.TestsS.RawFormula.eval_allU_of_constFree' does not depend on any axioms
+'HazardFree.TestsS.sizeFuA_const_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.TestsS.sizeFuA_ne_sizeFu_const' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.TestsS.Ex_one_fin1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.TestsS.wt_one_fixed_example' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.TestsS.restrictSubFn_fixed_value' depends on axioms: [propext]
+'HazardFree.TestsS.restrictSubFnBad_differs' depends on axioms: [propext]
+== Challenge
+HazardFree/Challenge.lean:18:8: warning: declaration uses `sorry`
+HazardFree/Challenge.lean:22:8: warning: declaration uses `sorry`
+HazardFree/Challenge.lean:29:8: warning: declaration uses `sorry`
+HazardFree/Challenge.lean:32:8: warning: declaration uses `sorry`
+HazardFree/Challenge.lean:35:8: warning: declaration uses `sorry`
+HazardFree/Challenge.lean:36:8: warning: declaration uses `sorry`
+HazardFree/Challenge.lean:40:8: warning: declaration uses `sorry`
+HazardFree/Challenge.lean:41:8: warning: declaration uses `sorry`
+HazardFree/Challenge.lean:44:8: warning: declaration uses `sorry`
+HazardFree/Challenge.lean:48:8: warning: declaration uses `sorry`
+HazardFree/Challenge.lean:53:8: warning: declaration uses `sorry`
+HazardFree/Challenge.lean:54:8: warning: declaration uses `sorry`
+HazardFree/Challenge.lean:55:8: warning: declaration uses `sorry`
+HazardFree/Challenge.lean:56:8: warning: declaration uses `sorry`
+HazardFree/Challenge.lean:57:8: warning: declaration uses `sorry`
+== Axioms
+'HazardFree.lemmaR_ctx' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.hastad_restrict_isHF' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.corWPrime' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.theoremW' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.theoremW_sizeFu' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.corWPrime_raw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.theoremW_question' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.theoremW_questionA' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.sizeFuA_eq_Lhf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.Lhf_restrictFn_eq_restrictSubFn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.theoremS_of_hastad' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.corSPrime_of_hastad' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.theoremS_sizeFu_of_hastad' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.theoremS_sizeFuA_of_hastad' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.corSPrime_sizeFu_of_hastad' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.Formula.eval_mono' does not depend on any axioms
+'HazardFree.sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.isHF_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.isHF_of_refines' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.refines_const' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.refines_var' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.refines_nvar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.Repl.refines' does not depend on any axioms
+'HazardFree.lemmaR' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.lemmaR_ctx' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.lemmaR_const' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.lemmaR_var' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.lemmaR_nvar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.hfExt_restrict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.isHF_restrict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.Step.refines' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.Step.leaves_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.Reduces.refines' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.hastad_restrict_isHF' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.Tests.consensus_removal_creates_hazard' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.Tests.consensus_removal_not_refinement' depends on axioms: [propext]
+'HazardFree.Tests.P1b_reduces' depends on axioms: [propext, Quot.sound]
+'HazardFree.Tests.P1b_reverse_creates_hazard' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.Tests.P1a_reverse_creates_hazard' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.hsimp_reduces' depends on axioms: [propext, Quot.sound]
+'HazardFree.hastadRestrict_isHF' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.Tests.F6_restrict_select_one' depends on axioms: [propext]
+'HazardFree.Tests.F6_restrict_select_zero' depends on axioms: [propext]
+'HazardFree.Tests.P1b_hsimp' depends on axioms: [propext]
+'HazardFree.Tests.F6_isHF' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.Tests.G4_check_fails' depends on axioms: [propext, Quot.sound]
+'HazardFree.Tests.F6_restrict_select_one_isHF'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.hfExt_compose' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.isHF_compose' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.hfExt_subcube' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.block_extract' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.block_extract_unrestricted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.oneLiveLiteral_xorFin' depends on axioms: [propext, Quot.sound]
+'HazardFree.xorFin_test' depends on axioms: [propext]
+'HazardFree.hf_xor_block' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.hf_xor_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.Ctx.eval_fill_decomp' does not depend on any axioms
+'HazardFree.isHF_balanced' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.corWPrime_of' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.repl_charge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.edge_claim' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.survival_general' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.survivalBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.birthBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.corWPrime' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.block_extract_of_isHF' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.prob_block_dead' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.prob_all_live' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.composition_from_shrinkage' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.small_base' depends on axioms: [propext, Quot.sound]
+'HazardFree.balance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.theoremW_main' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.choose_p' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.theoremW_main_logk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.dnf_isHF' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.dnf_litLeaves' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.Lhf_le_dnf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.xorPair_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.isHF_of_computes_xor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.xorFin_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.Lhf_compose_xor_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.Lhf_le_compose_xor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.theoremW_explicit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.S_le_two_rpow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.log2k_sq_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HazardFree.theoremW' depends on axioms: [propext, Classical.choice, Quot.sound]
+./build.sh  86.59s user 44.50s system 108% cpu 2:00.67
+EXIT=0

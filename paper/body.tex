@@ -1,0 +1,404 @@
+\section{Introduction}
+
+\subsection{The question}
+
+Hazard-free computation asks a circuit or formula to behave robustly on partially unknown inputs. Let $T = \{0,u,1\}$, where $u$ stands for an unknown (unstable) bit. A De Morgan formula $F$ for a Boolean function $h$ is hazard-free if, evaluated gate by gate in Kleene's strong three-valued logic, it outputs $b \in  \{0,1\}$ on every $\alpha  \in  T^n$ such that $h$ takes the value $b$ on all Boolean completions of $\alpha $ (Ikenmeyer, Komarath, Lenzen, Lysikov, Mokhov and Sreenivasaiah \cite{IKLLMS19}). We write $L_{\mathrm{hf}}(h)$ for the minimum number of leaves of a hazard-free De Morgan formula for $h$ (for non-constant $h$ this is $\mathrm{size}_F^u(h)$ in \cite{LS25}; for constants we set $L_{\mathrm{hf}} = 0$, see Section 2.3) and $L(h)$ for the usual De Morgan formula size. Always $L_{\mathrm{hf}}(h) \ge  L(h)$, and the gap can be large: for monotone $h$, $L_{\mathrm{hf}}(h)$ equals monotone formula size.
+
+London Arazi and Shpilka \cite{LS25} study hazard-free formulas through a hazard-free variant of Karchmer--Wigderson games \cite{IKS23}. In the open problems section (arXiv:2411.09026v3, Section 7) they write:
+
+\begin{quote}\small
+Finally, we consider block compositions with the XOR function. Recall that the hazard-free complexity of $\mathrm{XOR}_n$ is equal to its standard formula complexity. Additionally, its prime implicants and prime implicates are $f^{-1}(1)$ and $f^{-1}(0)$, respectively, meaning its hazard-free and the classic KW games are equivalent. This naturally leads to the question of whether the lower bound proof of Dinur and Meir [4] can be adapted to the hazard-free setting. Specifically, we wonder if, in the following theorem, one can replace $\mathrm{size}_F$ with $\mathrm{size}_F^u$.
+
+Theorem 7.3 (Composition over parity [4, Theorem 3.1]). Let $f : \{0,1\}^k \to  \{0,1\}$ be a non-constant Boolean function. Then: $\mathrm{size}_F(f \diamond  \mathrm{XOR}_m) \ge  \mathrm{size}_F(f) \cdot  \mathrm{size}_F(\mathrm{XOR}_m) / 2^{\tilde O(\sqrt{k + \log m})}$, where $\tilde O(t) := O(t \cdot  \log^{O(1)} t)$.
+\end{quote}
+
+Here [4] is Dinur--Meir \cite{DM18}. This question is already in the first arXiv version of \cite{LS25}.
+
+Note on the journal version. The journal version of \cite{LS25} (ACM Transactions on Computation Theory 18(2), Article 17, 2026) states the same question and theorem in its open problems section, and adds a remark asking whether the shrinkage method extends to hazard-free formulas. Corollaries S$'$ and W$'$ below are relevant to that remark, but we make no claim about it beyond what Corollaries S$'$ and W$'$ state. The claims of this note are stated in Section 1.2 for the question quoted above.
+
+\subsection{Results}
+
+\begin{itemize}
+\item A known principle (Lemma R, Section 3). If a De Morgan formula computes the hazard-free extension of $h$, then replacing subformulas by formulas that are pointwise at least as large in the information order ($u$ below $0$ and $1$) does not change the three-valued function computed at the root. This is the Kleene-logic form of a principle that already exists in the logic synthesis literature (Section 1.3); we state it with a short proof.
+\item Håstad's rules (Section 4). Each of the six simplification rules of \cite[Section 3]{Has98} is such a replacement: four are three-valued identities, two (the one-variable simplification rules) are proper information-order refinements, in their general form (substitution at arbitrary depth in the other subformula) and under recursive application. Hence the simplified formula $F\lceil \rho $ of a hazard-free formula $F$ for $h$ is a hazard-free formula for the restricted function $h|\rho $.
+\item Corollary S$'$ and Theorem S (Section 5). By Håstad's Theorem 7.1 (Theorem H below), hazard-free formula size shrinks under random restrictions with the same bound as in \cite{Has98}, and $L_{\mathrm{hf}}(f \diamond  \mathrm{XOR}_m) \ge  c \cdot  m^{2} \cdot  L_{\mathrm{hf}}(f) / [(\log_2  2k)^{2} (\log_2  2m)^{3/2}]$.
+\item Corollary W$'$ and Theorem W (Section 6). Without any external shrinkage theorem, a depth-dependent shrinkage bound and $L_{\mathrm{hf}}(f \diamond  \mathrm{XOR}_m) \ge  L_{\mathrm{hf}}(f) \cdot  m^{2} / 2^{C\sqrt{k + \log_2 (m+1)}}$.
+\end{itemize}
+
+The contribution of this note is the second item and its consequences, the third and fourth items.
+
+Since $L_{\mathrm{hf}}(\mathrm{XOR}_m) \le  4m^{2}$, Theorem S implies $L_{\mathrm{hf}}(f \diamond  \mathrm{XOR}_m) \ge  (c/4) \cdot  L_{\mathrm{hf}}(f) \cdot  L_{\mathrm{hf}}(\mathrm{XOR}_m) / [(\log_2  2k)^{2} (\log_2  2m)^{3/2}]$, and the loss factor is at most $2^{O(\sqrt{k + \log m})}$. So, by Theorem H, the inequality asked for in \cite{LS25} holds with a loss smaller than the one asked for; Theorem W gives it with loss $2^{O(\sqrt{k + \log m})}$ and no external theorem. This gives an affirmative answer to the question quoted in Section 1.1, in the form "can $\mathrm{size}_F$ be replaced by $\mathrm{size}_F^u$ in Theorem 7.3". (Status: as stated at the end of the abstract. The strong form relies on Theorem H; the weak form does not, but its constant is large, see Remark 6.8.) We do not adapt the Karchmer--Wigderson argument of Dinur and Meir, and we make no statement about whether it can be adapted.
+
+\subsection{Relation to known results}
+
+\begin{itemize}
+\item The refinement principle. That the gates, and hence every circuit, are monotone in the information order goes back to Mukaidono \cite{Muk72}, and the hazard-free extension is the unique maximal monotone extension of a Boolean function (\cite[Section 3]{IKLLMS19}; see also \cite[Section 2]{Juk21}). Lemma R is an instance of a classical principle from logic synthesis: replacing a signal by one that is pointwise at least as defined cannot introduce new hazards. This principle appears, for a different model of hazards, in the logic synthesis literature, for example in Kung \cite{Kun92}; particular rewritings of this kind, such as $A \vee  (\bar A \wedge  B) \to  A \vee  B$, go back to Unger \cite{Ung69}. We did not have access to the published texts of \cite{Kun92} and \cite{Ung69} and cite them only for this general attribution. We state the principle directly in Kleene's three-valued model and include a short self-contained proof, since we need it for formulas, in combination with restrictions, and for Håstad's one-variable simplification rules in their general form and under recursive application. We do not claim that Lemma R follows from the results of \cite{Kun92}; the models differ.
+\item Standard formulas. For usual formula size the bound $L(f \diamond  \mathrm{XOR}_m) \gtrsim  L(f) \cdot  m^{2}$ up to polylogarithmic factors follows from Håstad's shrinkage theorem \cite{Has98}, as explained for instance in \cite[Section 1]{FMT23} and in Rossman's lecture notes \cite[Lemma 20]{Ros19}. With the shrinkage method of Tal the loss is a constant: \cite[Lemma 7.1]{Tal14} states: "For any $h : \{0,1\}^r \to  \{0,1\}$, let $f = h \circ  \oplus _m$, then $L(f) = Θ(L(h) \cdot  L(\oplus _m)) = Θ(L(h) \cdot  m^{2})$" (numbering of the ECCC version TR14-048, Revision 1). Dinur and Meir \cite{DM18} proved the bound with loss $2^{\tilde O(\sqrt{k + \log m})}$ by a Karchmer--Wigderson argument. Our Theorem S is the statement of Håstad's form with $L$ replaced by $L_{\mathrm{hf}}$ on both sides; it does not improve any bound for standard formulas, and it does not reach the constant loss that \cite[Lemma 7.1]{Tal14} gives for standard formulas.
+\item The hazard-free setting. \cite{LS25} note the trivial transfer $L_{\mathrm{hf}} \ge  L$ (in particular for Andreev's function, \cite[Section 4.1]{LS25}), the equality $L_{\mathrm{hf}}(\mathrm{XOR}_m) = L(\mathrm{XOR}_m)$, and prove depth (communication) lower bounds for compositions with a monotone outer function. A size lower bound for $f \diamond  \mathrm{XOR}_m$ in terms of $L_{\mathrm{hf}}(f)$ for arbitrary $f$, or a shrinkage statement for hazard-free formulas, is not in \cite{LS25}. We are not aware of a published statement of either, and we make no priority claim.
+\item The hazard-free composition conjectures. \cite{LS25} state two conjectures for arbitrary non-constant $f$ and $g$ (numbering of arXiv version v3; the journal version may number them differently): "Conjecture 1.28 (Hazard-Free KRW conjecture). Let $f : \{0,1\}^n \to  \{0,1\}$ and $g : \{0,1\}^m \to  \{0,1\}$ be non-constant Boolean functions. Then the following holds: $\mathrm{depth}_F^u(f \diamond  g) \approx  \mathrm{depth}_F^u(f) + \mathrm{depth}_F^u(g)$.`` and ''Conjecture 1.29 (Hazard-free strong KRW conjecture). Let $f : \{0,1\}^n \to  \{0,1\}$ and $g : \{0,1\}^m \to  \{0,1\}$ be non-constant Boolean functions. Then the following holds: $\mathrm{size}_F^u(f \diamond  g) \approx  \mathrm{size}_F^u(f) \cdot  \mathrm{size}_F^u(g)$." The present note concerns only the inner function $\mathrm{XOR}_m$ and only formula size; it makes no claim about these conjectures for other inner functions or about depth (Section 8).
+\item Tal's theorem. As stated, \cite[Theorem 1.2]{Tal14} (conference version \cite{Tal14a}) bounds the expected formula size of the restricted function, $\mathbb{E}[L(h|\rho )] = O(p^{2} L(h) + p\sqrt{L}(h))$. Lemma R needs more: a specific formula for $h|\rho $ obtained from the given one by refinements. We have not examined whether the proof in \cite{Tal14} can be read as providing such a formula. Håstad's theorem is a statement about a specific simplified formula, which is why it can be used here.
+\item Tools. The self-contained route of Section 6 follows the method of Filmus, Meir and Tal \cite{FMT23} for the probability that a formula collapses to a literal, and a Brent/Spira-type balancing in the form of Bonet and Buss \cite{BB94}.
+\end{itemize}
+
+\section{Preliminaries}
+
+\subsection{Kleene's logic and two orders}
+
+Let $B = \{0,1\}$ and $T = \{0,u,1\}$. We use two different orders on $T$.
+
+\begin{itemize}
+\item The truth order $0 <_T  u <_T  1$. On $T$ put $x \wedge  y = \min(x, y)$, $x \vee  y = \max(x, y)$ with respect to $\le_T $, and $\neg 0 = 1$, $\neg 1 = 0$, $\neg u = u$. This is Kleene's strong three-valued logic. $(T, \wedge , \vee )$ is a chain, hence a bounded distributive lattice with bottom $0$ and top $1$; De Morgan's laws and double negation hold as identities on $T$.
+\item The information order $\le_I $: $u \le_I  0$, $u \le_I  1$, and $0$, $1$ are incomparable. So $u$ is the least element and $0$, $1$ are maximal. On $T^n$ it is taken coordinatewise.
+\end{itemize}
+
+Kleene's logic is an abstraction of static hazards (see \cite[Section 1]{LS25} and the references there); dynamic hazards are not considered in this note.
+
+For $\alpha  \in  T^n$ let $\mathrm{Res}(\alpha ) = {y \in  B^n : \alpha  \le_I  y}$ be the set of resolutions (Boolean completions) of $\alpha $. It is non-empty.
+
+\medskip\noindent\textbf{Definition 2.1} (hazard-free extension, \cite{IKLLMS19}). For $h : B^n \to  B$ define $\tilde h : T^n \to  T$ by $\tilde h(\alpha ) = b$ if $h(y) = b$ for all $y \in  \mathrm{Res}(\alpha )$, and $\tilde h(\alpha ) = u$ if $h$ takes both values on $\mathrm{Res}(\alpha )$.
+
+\subsection{Formulas}
+
+A De Morgan formula is a binary tree whose internal nodes are labelled $\wedge $ or $\vee $ and whose leaves are labelled by literals $x_i$, $\bar x_i$ or by constants $0$, $1$. A formula is constant-free if it has no constant leaves. $L(F)$ denotes the number of literal leaves of $F$ (constant leaves are not counted). The depth of a node is the number of its proper ancestors; the depth of a formula is the maximum depth of a leaf. A formula $F$ defines a function $T^n \to  T$ by evaluating gates in Kleene's logic, with $\bar x_i$ evaluated as $\neg \alpha _i$. We write $F \le_I  G$ if $F(\alpha ) \le_I  G(\alpha )$ for all $\alpha  \in  T^n$, and $F =_T  G$ if $F(\alpha ) = G(\alpha )$ for all $\alpha  \in  T^n$.
+
+Negations are placed at the leaves. This is no loss: since De Morgan's laws and double negation are identities on $T$, internal negation gates can be pushed to the leaves without changing the three-valued function or the number of leaves.
+
+\medskip\noindent\textbf{Definition 2.2.} A formula $F$ is a hazard-free formula for $h : B^n \to  B$ if $F(\alpha ) = \tilde h(\alpha )$ for all $\alpha  \in  T^n$. $L_{\mathrm{hf}}(h)$ is the minimum of $L(F)$ over hazard-free formulas $F$ for $h$.
+
+By Fact 2.4 below this agrees with the definition by absence of hazards in \cite{IKLLMS19}, \cite{LS25}.
+
+\subsection{Constants}
+
+\medskip\noindent\textbf{Fact 2.3.} (i) The four constant-propagation rules $0 \vee  X = X$, $1 \vee  X = 1$, $1 \wedge  X = X$, $0 \wedge  X = 0$ are identities on $T$. (ii) A constant-free formula outputs $u$ on the all-$u$ input. (iii) If $g$ is non-constant, then every hazard-free formula $G$ for $g$ can be turned, by constant propagation, into a constant-free hazard-free formula for $g$ with at most $L(G)$ leaves. Hence for non-constant $g$ the following three numbers coincide: the minimum number of leaves of a constant-free hazard-free formula for $g$; the minimum number of literal leaves when constant leaves are allowed; the minimum total number of leaves when constant leaves are allowed. (iv) The hazard-free extension of a constant function is that constant on all of $T^n$; hence a constant function has no constant-free hazard-free formula, and we put $L_{\mathrm{hf}}(0) = L_{\mathrm{hf}}(1) = 0$, realised by the one-leaf constant formula.
+
+\noindent\emph{Proof.} (i) $\max(0, v) = v$, $\max(1, v) = 1$, $\min(1, v) = v$, $\min(0, v) = 0$ for all $v \in  T$. (ii) Induction: literals give $u$, and $u \wedge  u = u \vee  u = u$. (iii) Apply (i) bottom-up; the result computes the same function on $T^n$, is either a single constant or constant-free, and cannot be a single constant because $g$ is not constant. (iv) By definition and (ii). \hfill$\square$
+
+So for the non-constant functions $f$, $\mathrm{XOR}_m$, $f \diamond  \mathrm{XOR}_m$ appearing in Theorems S and W there is no ambiguity in $L_{\mathrm{hf}}$, and it equals $\mathrm{size}_F^u$ of \cite{LS25}. The convention $L_{\mathrm{hf}}(constant) = 0$ matters only in the shrinkage statements (Corollaries S$'$ and W$'$), where the restricted function may be constant; it matches \cite[Section 2]{Has98} (``we define the size and depth of a constant function to be 0''). With cost 1 for constants those two statements would be false for small $p$.
+
+\subsection{Basic facts}
+
+\medskip\noindent\textbf{Fact 2.4} (monotonicity and soundness; Lean: \texttt{Formula.eval\_mono}, $sound$, \texttt{isHF\_iff}). (a) $\wedge $, $\vee $, $\neg $ are monotone with respect to $\le_I $. Hence every formula (indeed every circuit) is $\le_I $-monotone: $\alpha  \le_I  \beta $ implies $F(\alpha ) \le_I  F(\beta )$. (b) If $F$ computes $h$ on $B^n$, then $F \le_I  \tilde h$. (c) Consequently, $F$ is a hazard-free formula for $h$ if and only if $F$ computes $h$ on Boolean inputs and has no hazard, i.e. there is no $\alpha $ with $F(\alpha ) = u$ and $h$ constant on $\mathrm{Res}(\alpha )$.
+
+These facts are standard ((a) goes back to \cite{Muk72}; (b) is one half of the maximality of $\tilde h$ among monotone extensions, \cite[Section 3]{IKLLMS19}, \cite[Section 2]{Juk21}). We include the proofs for completeness.
+
+\noindent\emph{Proof.} (a) For $\neg $: $\neg u = u$ is below everything. For $\wedge $: let $x_j \le_I  y_j$, $j = 1,2$. If $x_1 \wedge  x_2 = u$ there is nothing to show. If $x_1 \wedge  x_2 = 1$ then $x_1 = x_2 = 1$, so $y_1 = y_2 = 1$ by maximality of $1$. If $x_1 \wedge  x_2 = 0$ then some $x_j = 0$, so $y_j = 0$ and $y_1 \wedge  y_2 = 0$ (note $0 \wedge  u = 0$). $\vee $ is dual. The claim for formulas follows by induction. (b) If $F(\alpha ) = u$ there is nothing to show. If $F(\alpha ) = b \in  B$, then for every $y \in  \mathrm{Res}(\alpha )$ we have $b = F(\alpha ) \le_I  F(y) = h(y)$ by (a), so $h(y) = b$ by maximality; thus $\tilde h(\alpha ) = b$. (c) By (b), $F(\alpha ) \ne  \tilde h(\alpha )$ can only happen when $F(\alpha ) = u$ and $\tilde h(\alpha ) \in  B$. \hfill$\square$
+
+A restriction is a $\rho  \in  \{0,1,\star\}^n$; coordinates with $\rho _i = \star $ are live, the others are fixed. $h|\rho $ is the function of the live variables obtained by substituting the fixed values, and $F|\rho $ is the formula obtained from $F$ by replacing each leaf on a fixed variable by the corresponding constant (no simplification). For a live $i$ and $b \in  B$, $\rho ^{i←b}$ denotes $\rho $ with coordinate $i$ changed from $\star $ to $b$.
+
+\medskip\noindent\textbf{Fact 2.5} (restrictions commute with hazard-free extension; Lean: \texttt{hfExt\_restrict}, \texttt{isHF\_restrict}). For every $h$ and $\rho $, $(h|\rho )(\alpha ) = \tilde h(\alpha , c)$ for all $\alpha  \in  T^{live}$, where $c$ is the vector of fixed values. Hence if $F$ is a hazard-free formula for $h$, then $F|\rho $ computes $(h|\rho )$.
+
+\noindent\emph{Proof.} Since $c$ has no $u$, $\mathrm{Res}(\alpha , c) = \mathrm{Res}(\alpha ) \times  {c}$. \hfill$\square$
+
+\medskip\noindent\textbf{Fact 2.6} (restriction does not increase $L_{\mathrm{hf}}$). For every $h$ and $\rho $, $L_{\mathrm{hf}}(h|\rho ) \le  L_{\mathrm{hf}}(h)$.
+
+\noindent\emph{Proof.} Take a hazard-free formula $F$ for $h$ with $L_{\mathrm{hf}}(h)$ literal leaves. $F|\rho $ computes $(h|\rho )$ by Fact 2.5; propagate constants (Fact 2.3(i)). \hfill$\square$
+
+\medskip\noindent\textbf{Fact 2.7} (negating inputs). For $c \in  B^k$ let $f^{(c)}(z) = f(z \oplus  c)$. Then $L_{\mathrm{hf}}(f^{(c)}) = L_{\mathrm{hf}}(f)$.
+
+\noindent\emph{Proof.} Let $\Phi _c : T^k \to  T^k$ apply $\neg $ in the coordinates with $c_i = 1$. It is an involution and $\mathrm{Res}(\Phi _c(\alpha )) = \Phi _c(\mathrm{Res}(\alpha ))$, so $(f^{(c)}) = \tilde f \circ  \Phi _c$. If $F$ is a hazard-free formula for $f$, swapping $x_i$ and $\bar x_i$ at the leaves for all $i$ with $c_i = 1$ gives a formula with the same number of leaves computing $F \circ  \Phi _c$ on $T^k$ (using $\neg \neg v = v$ on $T$). The converse direction is the same statement for $f^{(c)}$. \hfill$\square$
+
+\subsection{Block composition and parity}
+
+For $f : B^k \to  B$ and $g : B^m \to  B$, the block composition $f \diamond  g : (B^m)^k \to  B$ is $(f \diamond  g)(X) = f(g(X_1), \dots , g(X_k))$, where $X_1, \dots , X_k$ are the rows of the $k \times  m$ matrix $X$ (disjoint blocks of variables).
+
+\medskip\noindent\textbf{Fact 2.8} (Lean: \texttt{hfExt\_compose}, \texttt{isHF\_compose}). (a) $(f \diamond  g)(X) = \tilde f(\tilde g(X_1), \dots , \tilde g(X_k))$ for all $X \in  (T^m)^k$. (b) For non-constant $f$, $g$: $L_{\mathrm{hf}}(f \diamond  g) \le  L_{\mathrm{hf}}(f) \cdot  L_{\mathrm{hf}}(g)$.
+
+\noindent\emph{Proof.} (a) Since the blocks are disjoint, $\mathrm{Res}(X) = \mathrm{Res}(X_1) \times  \dots  \times  \mathrm{Res}(X_k)$. For each $i$, $g(\mathrm{Res}(X_i))$ is a non-empty subset of $B$ and equals $\mathrm{Res}(\tilde g(X_i))$ by definition of $\tilde g$. Hence the set of vectors $(g(y_1), \dots , g(y_k))$, $y \in  \mathrm{Res}(X)$, is exactly $\mathrm{Res}(\beta )$ with $\beta  = (\tilde g(X_1), \dots , \tilde g(X_k))$, and $f \diamond  g$ is constant on $\mathrm{Res}(X)$ with value $b$ iff $f$ is constant on $\mathrm{Res}(\beta )$ with value $b$. (b) Let $F$, $G$ be minimal constant-free hazard-free formulas for $f$, $g$, and let $G'$ be the De Morgan dual of $G$ (swap $\wedge $/$\vee $ and negate literals), which has $L(G)$ leaves and computes $\neg  \tilde g$ on $T^m$. Replace each leaf $x_i$ of $F$ by $G(X_i)$ and each leaf $\bar x_i$ by $G'(X_i)$. By (a) the result is a hazard-free formula for $f \diamond  g$. \hfill$\square$
+
+\medskip\noindent\textbf{Fact 2.9} (parity; Lean for (b): \texttt{xorFin\_formula}, with the bound $2n^{2}$). (a) $(\mathrm{XOR}_n)(\alpha ) = u$ for every $\alpha  \in  T^n \setminus B^n$; hence every formula computing $\mathrm{XOR}_n$ is hazard-free and $L_{\mathrm{hf}}(\mathrm{XOR}_n) = L(\mathrm{XOR}_n)$. (b) For $n \ge  1$, $L(\mathrm{XOR}_n) \le  4n^{2}$. (c) \cite{Khr71} $L(\mathrm{XOR}_n) \ge  n^{2}$.
+
+\noindent\emph{Proof.} (a) Flipping the completion of one $u$ coordinate flips the parity, so $(\mathrm{XOR}_n)(\alpha ) = u$; by Fact 2.4(b) any formula $F$ for $\mathrm{XOR}_n$ has $F(\alpha ) \le_I  u$, i.e. $F(\alpha ) = u$. (b) From $x \oplus  y = (x \wedge  \bar y) \vee  (\bar x \wedge  y)$ and the fact that the negation of a formula has the same size, $L(\mathrm{XOR}_{2n}) \le  4 L(\mathrm{XOR}_n)$, so $L(\mathrm{XOR}_n) \le  n^{2}$ when $n$ is a power of two. In general let $n' < 2n$ be the least power of two with $n' \ge  n$, fix $n' - n$ variables to $0$ and propagate constants. (c) is Khrapchenko's theorem; we use it only for comparison. \hfill$\square$
+
+\medskip\noindent\textbf{Fact 2.10} (prime implicants; Lean: \texttt{dnf\_isHF}, \texttt{Lhf\_le\_dnf}). For non-constant $f : B^k \to  B$, the disjunction of all prime implicants of $f$ is a hazard-free formula for $f$. Hence $L_{\mathrm{hf}}(f) \le  k \cdot  3^k$.
+
+\noindent\emph{Proof.} Let $D$ be this DNF; it computes $f$, so $D \le_I  \tilde f$ by Fact 2.4(b), and it suffices to show $D(\alpha ) = \tilde f(\alpha )$ when $\tilde f(\alpha ) \in  B$. If $\tilde f(\alpha ) = 1$, the conjunction of the literals that are $1$ at $\alpha $ is an implicant of $f$; it contains a prime implicant, which evaluates to $1$ at $\alpha $. If $\tilde f(\alpha ) = 0$, every term $t$ of $D$ has a literal equal to $0$ at $\alpha $: otherwise all literals of $t$ are $1$ or $u$ at $\alpha $, and since $t$ contains no complementary pair there is $y \in  \mathrm{Res}(\alpha )$ with $t(y) = 1$, so $f(y) = 1$, a contradiction. There are at most $3^k$ terms, each with at most $k$ literals. \hfill$\square$
+
+\section{The refinement principle}
+
+\medskip\noindent\textbf{Lemma R} is the Kleene-logic form of a principle known in logic synthesis (Section 1.3). We give a short proof because we did not find the form needed below (formulas, restrictions, and the rules of Section 4) stated in the literature.
+
+\medskip\noindent\textbf{Lemma R} (information-order refinements preserve hazard-freeness; Lean: \texttt{lemmaR}, \texttt{lemmaR\_ctx}, for formulas). Let $F$ be a De Morgan formula (or circuit), evaluated in Kleene's logic, that computes the hazard-free extension $\tilde h$ of a Boolean function $h : B^n \to  B$. Let $G$ be obtained from $F$ by replacing pairwise non-nested subformulas $A_1, \dots , A_r$ by formulas (or circuits) $A'_1, \dots , A'_r$ with $A_j \le_I  A'_j$. (Nested replacements can be carried out one after another. In a circuit, a shared node is replaced in all its uses simultaneously, or the circuit is unfolded first.) Then $G(\alpha ) = F(\alpha ) = \tilde h(\alpha )$ for all $\alpha  \in  T^n$. In particular the following replacements are of this kind:
+
+\par\noindent 1. constant propagation (four rules; these are $=_T $);
+\par\noindent 2. replacing a subformula that, as a Boolean function, equals a constant or a literal by that constant leaf or literal leaf;
+\par\noindent 3. Håstad's one-variable simplification rules $\ell  \vee  H \mapsto  \ell  \vee  H|_{\ell ←0}$ and $\ell  \wedge  H \mapsto  \ell  \wedge  H|_{\ell ←1}$ for a literal $\ell  \in  \{x_i,\bar x_i\}$ (where $H|_{\ell ←b}$ is $H$ with $x_i$ fixed to the value that makes $\ell  = b$), and their repeated application.
+
+Consequently, if $F$ is a hazard-free formula for $h$, then for every restriction $\rho $ the simplified formula $F\lceil \rho $ of \cite{Has98} is a hazard-free formula for $h|\rho $ (Corollary 4.3).
+
+\noindent\emph{Proof.} The examples 1--3 are treated in Lemma 3.1 and Proposition 4.1. The main statement has two steps.
+
+(c) Context monotonicity. Write $F = C[A_1, \dots , A_r]$ where $C$ is a formula with $r$ extra variables $z_1, \dots , z_r$ standing for the replaced subformulas. By Fact 2.4(a), $C$ is $\le_I $-monotone in all its variables, including the \texttt{z\_j} (negation is also $\le_I $-monotone, so this holds for circuits with internal negations as well). Hence $F(\alpha ) = C(\alpha , A_1(\alpha ), \dots ) \le_I  C(\alpha , A'_1(\alpha ), \dots ) = G(\alpha )$ for every $\alpha $.
+
+(d) Saturation at the root. Suppose $F = \tilde h$ on $T^n$ and $G$ is any formula with $F \le_I  G$. For $y \in  B^n$, $F(y) = h(y)$ is $\le_I $-maximal, so $G(y) = h(y)$. Thus $G$ computes $h$, and Fact 2.4(b) gives $G \le_I  \tilde h = F$. So $F \le_I  G \le_I  F$, and $G = F$ on $T^n$ by antisymmetry.
+
+Combining (c) and (d) proves the lemma. \hfill$\square$
+
+\medskip\noindent\textbf{Lemma 3.1} (constant and literal subformulas). If a formula $A$ computes, on Boolean inputs, a constant $c$ or a literal $\ell $, then $A \le_I  c$, respectively $A \le_I  \ell $.
+
+\noindent\emph{Proof.} The hazard-free extension of the constant $c$ is $c$, and that of the function $\ell $ is the literal $\ell $ evaluated in $T$ (if $\alpha _i \in  B$ all resolutions agree with $\ell (\alpha )$; if $\alpha _i = u$ both values occur and $\ell (\alpha ) = u$). Apply Fact 2.4(b) to $A$. \hfill$\square$
+
+\medskip\noindent\textbf{Remark 3.2} (what Lemma R does not say). In step (d) it is essential that $G$ is a formula; an arbitrary table $G : T^n \to  T$ with $F \le_I  G$ need not equal $\tilde h$. More importantly, the lemma is one-directional. Boolean-equivalent rewritings in the other direction, and Boolean-equivalent rewritings that reduce the number of leaves, can create hazards:
+
+\begin{itemize}
+\item $x_1 \vee  x_2$ is hazard-free, but the Boolean-equivalent $x_1 \vee  (\bar x_1 \wedge  x_2)$ outputs $u$ at $(u, 1)$ where the function is determined to be $1$;
+\item $x_1$ is hazard-free, but $x_1 \vee  (x_2 \wedge  \bar x_2)$ outputs $u$ at $(0, u)$;
+\item the 6-leaf formula $(x_1 \wedge  x_3) \vee  (x_2 \wedge  \bar x_3) \vee  (x_1 \wedge  x_2)$ is a hazard-free formula for the multiplexer; deleting the consensus term $x_1 \wedge  x_2$ gives a Boolean-equivalent 4-leaf formula with a hazard at $(1, 1, u)$.
+\end{itemize}
+
+So ``Boolean-equivalent and smaller'' is not enough; what is used is the direction of the information order. (That removing redundant terms can create hazards is well known; see \cite{Juk21}.)
+
+\section{Håstad's simplification rules are refinements}
+
+We recall \cite[Section 3]{Has98}. After substituting the values given by a restriction, the following rules are applied:
+
+\par\noindent 1. if one input of a $\vee $-gate is $0$, erase it and let the other input take the place of the gate;
+\par\noindent 2. if one input of a $\vee $-gate is $1$, replace the gate by $1$;
+\par\noindent 3. if one input of a $\wedge $-gate is $1$, erase it and let the other input take the place of the gate;
+\par\noindent 4. if one input of a $\wedge $-gate is $0$, replace the gate by $0$;
+\par\noindent 5. if one input of a $\vee $-gate is reduced to a single literal $x_i$ ($\bar x_i$), substitute $x_i = 0$ ($1$) in the formula giving the other input, and simplify further in that subformula if possible;
+\par\noindent 6. if one input of a $\wedge $-gate is reduced to a single literal $x_i$ ($\bar x_i$), substitute $x_i = 1$ ($0$) in the formula giving the other input, and simplify further in that subformula if possible.
+
+Rules 5 and 6 are called the one-variable simplification rules. The rules are applied bottom-up: for $\varphi  = \varphi _1 \wedge  \varphi _2$ one first simplifies $\varphi _1$ and $\varphi _2$ and only then applies the rules at the top gate. The resulting formula is denoted $\varphi \lceil \rho $; it is either a single constant or constant-free, and $L(\varphi \lceil \rho ) \le  L(\varphi )$. \cite{Has98} notes that all rules preserve the Boolean function computed.
+
+\medskip\noindent\textbf{Proposition 4.1} (classification of the six rules; Lean: $Step.refines$). (a) Rules 1--4 are identities on $T$: the formula before and after are $=_T $. (b) Rules 5 and 6 are information-order refinements: for every literal $\ell $ on $x_i$ and every formula $H$,
+
+$\ell  \vee  H \le_I  \ell  \vee  H|_{\ell ←0}$ and $\ell  \wedge  H \le_I  \ell  \wedge  H|_{\ell ←1}$.
+
+(c) Rules 5 and 6 are in general not $=_T $, and are not instances of Lemma 3.1.
+
+\noindent\emph{Proof.} (a) is Fact 2.3(i). (b) We treat $\wedge $; $\vee $ is dual. Fix $\alpha  \in  T^n$ and let $\alpha '$ be $\alpha $ with coordinate $i$ replaced by the Boolean value that makes $\ell  = 1$; then $(H|_{\ell ←1})(\alpha ) = H(\alpha ')$. If $\ell (\alpha ) = 0$, both sides are $0$. If $\ell (\alpha ) = 1$, then $\alpha ' = \alpha $ and both sides are $H(\alpha )$. If $\ell (\alpha ) = u$, then $\alpha _i = u$, so $\alpha  \le_I  \alpha '$, hence $H(\alpha ) \le_I  H(\alpha ')$ by Fact 2.4(a) and $u \wedge  H(\alpha ) \le_I  u \wedge  H(\alpha ')$ by monotonicity of $\wedge $. (c) Rule 5 turns $x_1 \vee  (\bar x_1 \wedge  x_2)$ into $x_1 \vee  (1 \wedge  x_2)$, which becomes $x_1 \vee  x_2$ by rule 3. At $(u, 1)$ the former is $u$ and the latter is $1$; neither $\bar x_1 \wedge  x_2$ nor $x_1 \vee  x_2$ is a constant or a literal. \hfill$\square$
+
+Note that in (b) the formula $H$ is arbitrary and $\ell $ may occur in it at any depth; the example in (c) is the shallow special case mentioned in Section 1.3.
+
+\medskip\noindent\textbf{Proposition 4.2} (Lean: $Reduces.refines$). Let $\varphi $ be a formula, $\rho $ a restriction, and let $\psi $ be any formula obtained from $\varphi |\rho $ by a finite sequence of applications of rules 1--6 (at any gates, in any order). Then $\varphi |\rho  \le_I  \psi $. In particular $\varphi |\rho  \le_I  \varphi \lceil \rho $.
+
+\noindent\emph{Proof.} Each application replaces a subformula $A$ of the current formula by a formula $A'$ with $A \le_I  A'$: for rules 1--4 by Proposition 4.1(a); for rules 5--6 the substitution step is Proposition 4.1(b), and the ``further simplifications'' are again applications of the rules. By step (c) in the proof of Lemma R each application moves the whole formula up in $\le_I $, and $\le_I $ is transitive. \hfill$\square$
+
+\medskip\noindent\textbf{Corollary 4.3} (Lean: \texttt{hastad\_restrict\_isHF}). If $F$ is a hazard-free formula for $h$, then for every restriction $\rho $, $F\lceil \rho $ is a hazard-free formula for $h|\rho $, and so $L_{\mathrm{hf}}(h|\rho ) \le  L(F\lceil \rho )$. Moreover $F\lceil \rho $ is a single constant if and only if $h|\rho $ is constant.
+
+\noindent\emph{Proof.} $F|\rho $ computes $(h|\rho )$ by Fact 2.5, $F|\rho  \le_I  F\lceil \rho $ by Proposition 4.2, and step (d) of Lemma R gives $F\lceil \rho  = (h|\rho )$ on $T^{live}$. For the last claim, $F\lceil \rho $ is a constant or constant-free. If $F\lceil \rho $ is a single constant, the function $h|\rho $ it computes is constant. Conversely, if $h|\rho $ is constant then $(h|\rho )$ is that constant, which a constant-free formula cannot compute by Fact 2.3(ii). (If $\rho $ has no live variable there is no constant-free formula at all, so $F\lceil \rho $ is a constant.) \hfill$\square$
+
+(The last sentence of Corollary 4.3 is not needed below. It contrasts with the Boolean situation, where, as \cite[Section 5]{Has98} points out, a formula representing a tautology need not simplify to the constant $1$.)
+
+\section{The strong form}
+
+For $p \in  [0,1]$, \texttt{R\_p} is the distribution on restrictions in which each variable independently is $\star $ with probability $p$ and $0$, $1$ with probability $(1-p)/2$ each. All logarithms are to base 2 unless written $ln$.
+
+\medskip\noindent\textbf{Theorem H} (Håstad \cite[Theorem 7.1]{Has98}; external). "Let $\varphi $ be a formula of size $L$ and $\rho $ a random restriction in \texttt{R\_p}. Then the expected size of $\varphi \lceil \rho $ is bounded by $O(p^{2} (1 + (\log(\min(1/p, L)))^{3/2}) L + p\sqrt{L})$."
+
+We use it in the following reading: there is an absolute constant $C_H \ge  1$ such that for every constant-free De Morgan formula $\varphi $ with $L = L(\varphi ) \ge  1$ leaves and every $p \in  (0, 1]$,
+
+$\mathbb{E}_{\rho \sim R_p}[L(\varphi \lceil \rho )] \le  C_H \cdot  [p^{2} (1 + (\log_2  \min(1/p, L))^{3/2}) L + p\sqrt{L}]$,
+
+where $\varphi \lceil \rho $ is the specific formula produced by rules 1--6 and a constant has size $0$. That the constant is absolute is visible from the proof: \cite{Has98} derives Theorem 7.1 from its Lemma 7.2, which has explicit constants (30 and 200), together with its Lemma 4.1. Two points matter for us. First, the subject of the theorem is the size of the syntactically simplified formula $\varphi \lceil \rho $ defined in \cite[Section 3]{Has98}, not merely the formula size of the function computed by $\varphi |\rho $. Second, the expectation is unconditional (\cite{Has98} remarks that Theorem 7.1 does not consider conditional probabilities), so below we never condition $\rho $ on an event before applying it. We quote from the author's version of \cite{Has98}.
+
+\medskip\noindent\textbf{Corollary S$'$} (shrinkage of hazard-free formulas, Håstad form; relies on Theorem H; Lean, conditional: \texttt{corSPrime\_of\_hastad : HastadShrinkage $\to$ CorSPrime}). There is an absolute constant $C > 0$ such that for every non-constant Boolean function $h$, with $L = L_{\mathrm{hf}}(h) \ge  1$, every $p \in  (0, 1]$ and $\rho  \sim  R_p$,
+
+$\mathbb{E}_\rho [L_{\mathrm{hf}}(h|\rho )] \le  C \cdot  [p^{2} (1 + (\log_2  \min(1/p, L))^{3/2}) L + p\sqrt{L}]$,
+
+with the convention that constant formulas are allowed and $L_{\mathrm{hf}}(h|\rho ) = 0$ when $h|\rho $ is constant.
+
+\noindent\emph{Proof.} Let $F$ be a constant-free hazard-free formula for $h$ with $L$ leaves (Fact 2.3(iii)). By Corollary 4.3, $L_{\mathrm{hf}}(h|\rho ) \le  L(F\lceil \rho )$ for every $\rho $. Take expectations and apply Theorem H; $C = C_H$. \hfill$\square$
+
+\medskip\noindent\textbf{Theorem S} (composition with parity, strong form; relies on Theorem H; Lean, conditional: \texttt{theoremS\_of\_hastad : HastadShrinkage $\to$ TheoremS}). There is an absolute constant $c > 0$ such that for all integers $k, m \ge  1$ and every non-constant $f : \{0,1\}^k \to  \{0,1\}$,
+
+$L_{\mathrm{hf}}(f \diamond  \mathrm{XOR}_m) \ge  c \cdot  m^{2} \cdot  L_{\mathrm{hf}}(f) / [(\log_2 (2k))^{2} (\log_2 (2m))^{3/2}]$.
+
+Consequently, by Fact 2.9(b), $L_{\mathrm{hf}}(f \diamond  \mathrm{XOR}_m) \ge  (c/4) \cdot  L_{\mathrm{hf}}(f) \cdot  L_{\mathrm{hf}}(\mathrm{XOR}_m) / [(\log_2 (2k))^{2} (\log_2 (2m))^{3/2}]$.
+
+\noindent\emph{Proof.} Let $h = f \diamond  \mathrm{XOR}_m$, $S = L_{\mathrm{hf}}(f) \ge  1$ and $L = L_{\mathrm{hf}}(h) \ge  1$; $h$ is non-constant.
+
+Step 1 (one live variable per block). Let $\sigma $ be a restriction of the $km$ variables that leaves exactly one variable \texttt{z\_i} live in each block $i$. Then $h|\sigma (z) = f(z \oplus  c)$ where \texttt{c\_i} is the parity of the fixed bits of block $i$, so $L_{\mathrm{hf}}(h|\sigma ) = S$ by Fact 2.7. More generally, if $\rho $ leaves at least one variable live in every block, extend it to such a $\sigma $ by fixing all but one live variable per block to $0$; then $S = L_{\mathrm{hf}}(h|\sigma ) \le  L_{\mathrm{hf}}(h|\rho )$ by Fact 2.6. In particular $L \ge  S$.
+
+Step 2 (small $m$). If $m \le  \ln(2k)$, then $m < \log_2 (2k)$ and $\log_2 (2m) \ge  1$, so $m^{2} S / [(\log_2  2k)^{2} (\log_2  2m)^{3/2}] < S \le  L$.
+
+Step 3 (large $m$). Let $m > \ln(2k)$ and $p = \ln(2k)/m \in  (0,1)$. Let $E$ be the event that $\rho  \sim  R_p$ leaves a live variable in every block. A given block has no live variable with probability $(1-p)^m \le  e^{-pm} = 1/(2k)$, so $\Pr[E] \ge  1/2$ by the union bound. By Step 1, $L_{\mathrm{hf}}(h|\rho ) \ge  S$ on $E$, and $L_{\mathrm{hf}}(h|\rho ) \ge  0$ always. Hence, without conditioning,
+
+$S/2 \le  \mathbb{E}_\rho [L_{\mathrm{hf}}(h|\rho )] \le  C_H \cdot  [p^{2} A L + p\sqrt{L}]$, where $A = 1 + (\log_2  \min(1/p, L))^{3/2} \ge  1$,
+
+by Corollary S$'$. So $C_H p^{2} A L \ge  S/4$ or $C_H p\sqrt{L} \ge  S/4$. In the first case $p^{2} L \ge  S/(4 C_H A)$. In the second, $p^{2} L \ge  S^{2}/(16 C_H^{2}) \ge  S/(16 C_H^{2} A)$ because $S \ge  1$ and $A \ge  1$. Since $C_H \ge  1$, in both cases $L \ge  S/(16 C_H^{2} A p^{2})$. Now $1 < 1/p = m/\ln(2k) \le  m/\ln 2 < 2m$, so $A \le  1 + (\log_2  2m)^{3/2} \le  2 (\log_2  2m)^{3/2}$, and $p^{2} = (\ln 2)^{2} (\log_2  2k)^{2}/m^{2}$. Therefore
+
+$L \ge  m^{2} S / [32 (\ln 2)^{2} C_H^{2} (\log_2  2k)^{2} (\log_2  2m)^{3/2}]$.
+
+Steps 2 and 3 give the theorem with $c = \min(1, 1/(32 (\ln 2)^{2} C_H^{2}))$. The cases $k = 1$ and $m = 1$ are included ($k = m = 1$ falls under Step 3 since $1 > \ln 2$). \hfill$\square$
+
+\medskip\noindent\textbf{Remark 5.3} (the logarithmic factors). The factor $(\log_2  2k)^{2}$ comes from the choice $p = \ln(2k)/m$, which keeps all $k$ blocks alive. The factor $(\log_2  2m)^{3/2}$ is the logarithmic factor of Theorem H. For standard formulas neither factor is needed: \cite[Lemma 7.1]{Tal14} gives $L(f \diamond  \mathrm{XOR}_m) = Θ(L(f) \cdot  m^{2})$. Whether the factors can be removed for hazard-free formulas is open; see Remark 8.2.
+
+\section{A self-contained weak form}
+
+This section does not use Theorem H or any other external shrinkage theorem. The price is a dependence on the depth of the formula, which is then removed by balancing.
+
+For $q \ge  0$, a probability distribution $\nu $ on restrictions is called $q$-fixing if $\nu (\rho ) \le  q \cdot  \nu (\rho ^{i←b})$ for every $\rho $, every live coordinate $i$ of $\rho $ and every $b \in  B$. \texttt{R\_p} with $p < 1$ is $q$-fixing with $q = 2p/(1-p)$ (with equality). We say that a Boolean function is a literal if it equals $x_i$ or $\bar x_i$ for some variable $i$.
+
+\medskip\noindent\textbf{Lemma 6.1} (collapse to a literal; Lean: \texttt{survivalBound}, for \texttt{R\_p}). Let $A$ be a constant-free formula with $s \ge  1$ leaves computing $a$, and let $\nu $ be $q$-fixing. Then $\Pr_{\rho \sim \nu }[a|\rho  is a literal] \le  (q/2)\sqrt{s}$.
+
+\noindent\emph{Proof.} Route every pair $(x, y) \in  a^{-1}(1) \times  a^{-1}(0)$ from the root to a leaf of $A$, keeping the invariant that the current subformula is $1$ on $x$ and $0$ on $y$: at a gate $A_1 \vee  A_2$ go to \texttt{A\_1} if $A_1(x) = 1$ and to \texttt{A\_2} otherwise; at a gate $A_1 \wedge  A_2$ go to \texttt{A\_1} if $A_1(y) = 0$ and to \texttt{A\_2} otherwise. At the leaf $\lambda $ reached, the literal is $1$ on $x$ and $0$ on $y$, so $x$ and $y$ differ in the variable $i_\lambda $ of $\lambda $. The choice at $\vee $ depends only on $x$ and the choice at $\wedge $ only on $y$, so the pairs routed to $\lambda $ form a rectangle $X_\lambda  \times  Y_\lambda $, and these $s$ rectangles partition $a^{-1}(1) \times  a^{-1}(0)$.
+
+Let \texttt{U\_b} be the set of restrictions $\rho $ with $a|\rho $ constant equal to $b$; \texttt{U\_0}, \texttt{U\_1} are disjoint, so $\nu (U_1) \nu (U_0) \le  1/4$. For $\rho  \in  U_1 ∪ U_0$ let $\rho ^{\circ}$ be the Boolean point obtained by setting all live variables to $0$. Put $A_\lambda  = {\rho  \in  U_1 : \rho ^{\circ} \in  X_\lambda }$ and $B_\lambda  = {\rho  \in  U_0 : \rho ^{\circ} \in  Y_\lambda }$; the sets $A_\lambda  \times  B_\lambda $ partition $U_1 \times  U_0$, so $\Sigma _\lambda  \nu (A_\lambda ) \nu (B_\lambda ) = \nu (U_1) \nu (U_0)$.
+
+Let $E$ be the event that $a|\rho $ is a literal, on the variable $i(\rho )$. For $\rho  \in  E$ let $\rho ^1$, $\rho ^0$ be $\rho $ with $i(\rho )$ fixed so that the literal becomes $1$, respectively $0$. Then $\rho ^1 \in  U_1$, $\rho ^0 \in  U_0$, and the points $(\rho ^1)^{\circ}$, $(\rho ^0)^{\circ}$ differ exactly in coordinate $i(\rho )$; so the leaf $\lambda $ to which this pair is routed has $i_\lambda  = i(\rho )$. Let $E_\lambda $ be the set of $\rho  \in  E$ routed to $\lambda $. On $E_\lambda $ the map $\rho  \mapsto  \rho ^1$ is injective (recover $\rho $ by making $i_\lambda $ live again) with image in $A_\lambda $, and $\nu (\rho ) \le  q \nu (\rho ^1)$; hence $\nu (E_\lambda ) \le  q \nu (A_\lambda )$, and likewise $\nu (E_\lambda ) \le  q \nu (B_\lambda )$. By Cauchy--Schwarz,
+
+$\nu (E) = \Sigma _\lambda  \nu (E_\lambda ) \le  q \Sigma _\lambda  \sqrt{\nu (A_\lambda ) \nu (B_\lambda )} \le  q \sqrt{s \cdot  \Sigma _\lambda  \nu (A_\lambda ) \nu (B_\lambda )} \le  (q/2)\sqrt{s}$. \hfill$\square$
+
+\medskip\noindent\textbf{Lemma 6.2} (two literals; Lean: \texttt{birthBound}). Let $A$, $B$ be constant-free formulas with \texttt{s\_A}, \texttt{s\_B} leaves computing $a$, $b$, let $p \in  (0,1)$, $q = 2p/(1-p)$ and $\rho  \sim  R_p$. Then
+
+$\Pr[a|\rho  and b|\rho  are literals on two different variables] \le  (q^{2}/4) \sqrt{s_A s_B}$.
+
+\noindent\emph{Proof.} Fix a literal $\mu $ on a variable $j$ with $\Pr[a|\rho  = \mu ] > 0$. On the event $a|\rho  = \mu $, $j$ is live; write $\rho  = (\star _j, \rho ')$. The set $\mathcal F $ of $\rho '$ with $a|_{(\star _j, \rho ')} = \mu $ is closed under fixing further variables (restricting the function $\mu $ in variables other than $j$ leaves it equal to $\mu $). Since the coordinates of $\rho $ are independent, the conditional distribution $\nu '$ of $\rho '$ is \texttt{R\_p} on the other coordinates conditioned on $\mathcal F $, and it is $q$-fixing: for $\rho ' \in  \mathcal F $ both $\rho '$ and $\rho '^{i←b}$ lie in $\mathcal F $ and the normalisation cancels; for $\rho ' \notin  \mathcal F $, $\nu '(\rho ') = 0$. Let \texttt{B\_0} be $B$ with $x_j$ fixed to $0$ and constants propagated; it is a constant or a constant-free formula with at most \texttt{s\_B} leaves. If $b|\rho $ is a literal on a variable $i \ne  j$, then $b_0|\rho '$ is the same literal. The conditional probability of this is at most $(q/2)\sqrt{s_B}$ (it is $0$ if \texttt{B\_0} is a constant, and Lemma 6.1 applies to \texttt{B\_0} and $\nu '$ otherwise). Summing over $\mu $ (the events $a|\rho  = \mu $ are disjoint) and using Lemma 6.1 for $A$,
+
+$\Pr \le  \Pr[a|\rho  is a literal] \cdot  (q/2)\sqrt{s_B} \le  (q^{2}/4) \sqrt{s_A s_B}$. \hfill$\square$
+
+No independence between the two children is used.
+
+\medskip\noindent\textbf{Lemma 6.3} (deterministic charging; Lean: \texttt{repl\_charge} and \texttt{corWPrime\_of}). Let $F$ be a constant-free formula of depth $d$ and $\rho $ a restriction. Call a node $v$ of $F$ simple if the Boolean function of the subformula at $v$, restricted by $\rho $, is a constant or a literal, and complex otherwise. Call an internal node a birth if it is complex and both its children are simple. Assume the root is complex, and let $G_\rho $ be obtained from $F|\rho $ by replacing the subformula at every simple node all of whose proper ancestors are complex by the corresponding constant or literal leaf, and then propagating constants. Then:
+
+(a) $F|\rho  \le_I  G_\rho $; hence if $F$ is a hazard-free formula for $h$, then $G_\rho $ is a hazard-free formula for $h|\rho $;
+(b) at every birth, the restricted functions of the two children are literals on two different variables;
+(c) $L(G_\rho ) \le  \Sigma _v (depth(v) + 2) \le  (d + 1) \cdot  \#\{\text{births}\}$, the sum being over births $v$ all of whose ancestors are complex.
+
+\noindent\emph{Proof.} (a) By Lemma 3.1 each replaced subformula moves up in $\le_I $; the replaced subformulas are disjoint; apply steps (c), (d) of Lemma R together with Fact 2.5. (b) If a child were constant, or both children were literals on the same variable, the node would be simple ($\ell  \wedge  \ell  = \ell $, $\ell  \wedge  \bar\ell  = 0$, and dually). (c) Let $\mathcal T $ be the set of nodes all of whose ancestors, including themselves, are complex. It contains the root and is closed under taking parents. Each node of $\mathcal T $ is internal and each of its two children is either in $\mathcal T $ or a replaced simple node. Let \texttt{b\_j} be the number of nodes of $\mathcal T $ with exactly $j$ children in $\mathcal T $. The number of replaced nodes is $2b_0 + b_1$, so $L(G_\rho ) \le  2b_0 + b_1$. The nodes counted by \texttt{b\_0} are births. Every node counted by \texttt{b\_1} is a proper ancestor of a node counted by \texttt{b\_0} (descend inside $\mathcal T $), so $b_1 \le  \Sigma  depth(v)$ over those births. Finally a birth is an internal node, so its depth is at most $d - 1$. \hfill$\square$
+
+\medskip\noindent\textbf{Corollary W$'$} (shrinkage of hazard-free formulas, depth-dependent form; Lean: \texttt{corWPrime : CorWPrime}). Let $h$ be a non-constant Boolean function that has a hazard-free De Morgan formula with $s \ge  1$ literal leaves and depth $d \ge  0$. Then for every $p \in  (0,1)$, with $q = 2p/(1-p)$ and $\rho  \sim  R_p$,
+
+$\mathbb{E}_\rho [L_{\mathrm{hf}}(h|\rho )] \le  (q/2)\sqrt{s} + (q^{2}/8) \cdot  d(d+2) \cdot  s$,
+
+with the convention that constant formulas are allowed and $L_{\mathrm{hf}}(h|\rho ) = 0$ when $h|\rho $ is constant.
+
+\noindent\emph{Proof.} We may assume the formula $F$ is constant-free (Fact 2.3; propagation does not increase $s$ or $d$). If the root is simple under $\rho $, then $h|\rho $ is a constant (cost $0$) or a literal (cost $1$); the latter has probability at most $(q/2)\sqrt{s}$ by Lemma 6.1. If the root is complex, $L_{\mathrm{hf}}(h|\rho ) \le  L(G_\rho ) \le  (d+1) \cdot  \#\{\text{births}\}$ by Lemma 6.3. By Lemma 6.3(b) and Lemma 6.2, an internal node $v$ with subtrees of $s_1(v)$, $s_2(v)$ leaves is a birth with probability at most $(q^{2}/4)\sqrt{s_1(v) s_2(v)} \le  (q^{2}/8)(s_1(v) + s_2(v))$. Each leaf has at most $d$ internal ancestors, so $\Sigma _v (s_1(v) + s_2(v)) \le  d\cdot s$. Hence
+
+$\mathbb{E}_\rho [L_{\mathrm{hf}}(h|\rho )] \le  (q/2)\sqrt{s} + (q^{2}/8)(d+1) d s \le  (q/2)\sqrt{s} + (q^{2}/8) d(d+2) s$. \hfill$\square$
+
+\medskip\noindent\textbf{Remark 6.4.} The proof gives the slightly smaller factor $d(d+1)$ in place of $d(d+2)$.
+
+\medskip\noindent\textbf{Lemma 6.5} (one-hole contexts in Kleene's logic). Let $C(z)$ be a formula in which the variable $z$ occurs at exactly one leaf, positively. Then, for all values in $T$ of $z$ and of the other variables,
+
+$C(z) = C(0) \vee  (z \wedge  C(1))$.
+
+\noindent\emph{Proof.} Induction along the path from the root to the leaf $z$, using that $(T, \wedge , \vee )$ is a distributive lattice with bottom $0$ and top $1$. For $C(z) = z$ the right side is $0 \vee  (z \wedge  1) = z$. If $C(z) = A \wedge  C_1(z)$, then $A \wedge  (C_1(0) \vee  (z \wedge  C_1(1))) = (A \wedge  C_1(0)) \vee  (z \wedge  A \wedge  C_1(1))$. If $C(z) = A \vee  C_1(z)$, then $(A \vee  C_1(0)) \vee  (z \wedge  (A \vee  C_1(1))) = A \vee  C_1(0) \vee  (z \wedge  A) \vee  (z \wedge  C_1(1))$ and $z \wedge  A$ is absorbed by $A$. Here $A$ is an arbitrary element of $T$ (the value of a side formula, which may contain negated literals). \hfill$\square$
+
+\medskip\noindent\textbf{Lemma 6.6} (balancing with three-valued identities; Lean: $balance$, in a different parametrization, see DEVIATIONS.md). Let $F$ be a constant-free formula with $n \ge  1$ leaves and let $\varepsilon  \in  (0, 1]$. There is a constant-free formula $F'$ with $F' =_T  F$, $L(F') \le  n^{1+\varepsilon }$ and depth at most $3(1 + 2^{1/\varepsilon } \ln n)$.
+
+\noindent\emph{Proof.} Let $\gamma  = 2^{-1/\varepsilon } \le  1/2$, so $2\gamma ^\varepsilon  = 1$. We define $F'$ by recursion on $n$; for $n = 1$ put $F' = F$. Let $n \ge  2$. Starting at the root, move to a child as long as that child has more than $(1-\gamma )n$ leaves (at most one child does, since $\gamma  \le  1/2$). Let $D$ be the node where this stops. Then $L(D) > (1-\gamma )n \ge  1$, so $D = D_1 \circ  D_2$ is a gate with $L(D_1), L(D_2) \le  (1-\gamma )n$, and the number of leaves outside $D$ is $r = n - L(D) < \gamma n$. Write $F = C[D]$. By Lemma 6.5,
+
+$F =_T  C(0) \vee  ((D_1 \circ  D_2) \wedge  C(1))$.
+
+Propagate constants in $C(0)$ and $C(1)$; each becomes a constant or a constant-free formula with at most $r$ leaves. Apply the recursion to \texttt{D\_1}, \texttt{D\_2} and to the non-constant ones among $C(0)$, $C(1)$, and propagate constants once more. The result $F'$ is $=_T  F$, and it is constant-free because $F$ is not constant on $T$ (Fact 2.3(ii)).
+
+Size: with $a = L(D_1)$, $b = L(D_2)$, by induction $L(F') \le  a^{1+\varepsilon } + b^{1+\varepsilon } + 2r^{1+\varepsilon } \le  (a + b) n^\varepsilon  + 2r (\gamma n)^\varepsilon  = (a + b + r) n^\varepsilon  = n^{1+\varepsilon }$.
+
+Depth: each level of the recursion adds at most $3$ to the depth and passes from $n$ leaves to pieces with at most $(1-\gamma )n$ leaves (note $r < \gamma n \le  (1-\gamma )n$). A level is entered only with at least $2$ leaves, so the number of levels is at most $1 + \ln(n)/(-\ln(1-\gamma )) \le  1 + (\ln n)/\gamma $. \hfill$\square$
+
+The recursion is the classical one (Brent, Spira; in this size--depth trade-off form Bonet and Buss \cite{BB94}). The only point specific to our setting is that every step is an identity on $T$, not just on $B$, so the balanced formula computes the same three-valued function and is hazard-free if $F$ is.
+
+\medskip\noindent\textbf{Theorem W} (composition with parity, weak form; no external theorem; Lean: \texttt{theoremW : TheoremW}). There is an absolute constant $C > 0$ such that for all integers $k, m \ge  1$ and every non-constant $f : \{0,1\}^k \to  \{0,1\}$,
+
+$L_{\mathrm{hf}}(f \diamond  \mathrm{XOR}_m) \ge  L_{\mathrm{hf}}(f) \cdot  m^{2} / 2^{C\sqrt{k + \log_2 (m+1)}}$.
+
+\noindent\emph{Proof.} Let $h = f \diamond  \mathrm{XOR}_m$, $S = L_{\mathrm{hf}}(f)$, $s = L_{\mathrm{hf}}(h)$ and $K = k + \log_2 (m+1) \ge  2$. As in Step 1 of the proof of Theorem S, $s \ge  S$, and $L_{\mathrm{hf}}(h|\rho ) \ge  S$ whenever $\rho $ leaves a live variable in every block.
+
+Case 1: $m \le  2 \ln(2k)$. Using $(\ln x)^{2} \le  x$ for $x \ge  1$ and $\log_2  k \le  2\sqrt{k}$, we get $m^{2} \le  4 (\ln 2k)^{2} \le  8k \le  2^{3 + 2\sqrt{k}} \le  2^{5\sqrt{K}}$, so $S m^{2} / 2^{5\sqrt{K}} \le  S \le  s$.
+
+Case 2: $m > 2 \ln(2k)$. Then $m \ge  2$, $h$ depends on at least two variables, so $s \ge  2$. Let $p = \ln(2k)/m < 1/2$, so $q = 2p/(1-p) < 4p$. Let $F$ be a constant-free hazard-free formula for $h$ with $s$ leaves and apply Lemma 6.6 with $\varepsilon  = 1/\sqrt{\log_2  s} \in  (0,1]$. With $w = \sqrt{\log_2  s} \ge  1$, the balanced formula $F'$ is a hazard-free formula for $h$ with
+
+$s' \le  s \cdot  2^w$ leaves and depth $d' \le  3 + 3 \cdot  2^w \ln s$.
+
+As in Step 3 of the proof of Theorem S, the event that every block keeps a live variable has probability at least $1/2$. By Corollary W$'$ applied to $F'$, without conditioning,
+
+$S/2 \le  \mathbb{E}_\rho [L_{\mathrm{hf}}(h|\rho )] \le  (q/2)\sqrt{s'} + (q^{2}/8) d'(d'+2) s' \le  2p\sqrt{s'} + 2p^{2} (d'+1)^{2} s'$.
+
+If $2p\sqrt{s'} \ge  S/4$ then $p^{2} s' \ge  S^{2}/64 \ge  S/64$; otherwise $p^{2} s' \ge  S/(8 (d'+1)^{2})$. In both cases $s' \ge  S m^{2} / [64 (\ln 2k)^{2} (d'+1)^{2}]$. Since $\ln s \le  w^{2} \le  2^{2w}$, we have $d' + 1 \le  7 \cdot  2^{3w}$, hence
+
+$s \ge  S m^{2} / [64 \cdot  49 \cdot  (\ln 2k)^{2} \cdot  2^{7w}]$.
+
+By Facts 2.8, 2.9 and 2.10, $s \le  L_{\mathrm{hf}}(f) \cdot  L_{\mathrm{hf}}(\mathrm{XOR}_m) \le  4 k 3^k m^{2}$, so $\log_2  s \le  2 + \log_2  k + k \log_2  3 + 2 \log_2  m \le  5K$ and $7w \le  16\sqrt{K}$. Also $64 \cdot  49 < 2^{12}$ and $(\ln 2k)^{2} \le  2k \le  2^{1 + 2\sqrt{k}}$. Altogether $s \ge  S m^{2} / 2^{13 + 2\sqrt{k} + 16\sqrt{K}} \ge  S m^{2} / 2^{31\sqrt{K}}$.
+
+So $C = 31$ works in both cases. \hfill$\square$
+
+\medskip\noindent\textbf{Remark 6.7.} The argument only uses $\log_2  s$, so the loss in Theorem W can be written as $(\ln 2k)^{2} \cdot  2^{O(\sqrt{\log_2  L_{\mathrm{hf}}(f \diamond  \mathrm{XOR}_m)})}$. Lemmas 6.1 and 6.2 follow the method of \cite{FMT23}.
+
+\medskip\noindent\textbf{Remark 6.8} (the size of the constant). Theorem W is an asymptotic statement. With a constant of the size obtained here it says more than two elementary bounds only for very large parameters. The elementary bounds are $L_{\mathrm{hf}}(f \diamond  \mathrm{XOR}_m) \ge  L_{\mathrm{hf}}(f)$ (Step 1 of the proof of Theorem S) and $L_{\mathrm{hf}}(f \diamond  \mathrm{XOR}_m) \ge  m^{2}$ (fix all blocks except one on whose value $f$ depends, so that the restricted function is $\mathrm{XOR}_m$ or its negation, and use Facts 2.6, 2.7 and 2.9). The bound of Theorem W exceeds $\max(L_{\mathrm{hf}}(f), m^{2})$ only if both $m^{2}$ and $L_{\mathrm{hf}}(f)$ exceed the loss factor $2^{C\sqrt{k + \log_2 (m+1)}}$. For $C = 31$ the condition on $m^{2}$ already forces $m > 2^{241}$, and, since $L_{\mathrm{hf}}(f) \le  k \cdot  3^k$ (Fact 2.10), the two conditions together force $k$ to be larger than about $670$. For the constant $C = 40$ of the machine-checked proof (Section 9) the corresponding thresholds are $m > 2^{400}$ and $k$ larger than about $1130$. We did not try to reduce the constant. Theorem S, whose loss is polylogarithmic, is not affected by this remark.
+
+\section{Sanity checks}
+
+A lower bound of this shape should be tested against cases where the answer is known.
+
+(i) $f = \mathrm{XOR}_k$. Then $f \diamond  \mathrm{XOR}_m = \mathrm{XOR}_{km}$ and $L_{\mathrm{hf}}(\mathrm{XOR}_{km}) = L(\mathrm{XOR}_{km})$ lies between $(km)^{2}$ and $4(km)^{2}$ (Fact 2.9). The right side of Theorem S is at most $4c (km)^{2} < (km)^{2}$ because $c \le  1/(32 (\ln 2)^{2}) < 1/4$. No contradiction; the bound matches the upper bound $L(\mathrm{XOR}_{km}) \le  4(km)^{2}$ up to the logarithmic factors.
+
+(ii) The universal upper bound. For every non-constant $f$, $L_{\mathrm{hf}}(f \diamond  \mathrm{XOR}_m) \le  4m^{2} \cdot  L_{\mathrm{hf}}(f)$ (Facts 2.8, 2.9). The lower bounds of Theorems S and W never exceed it. So the theorems determine $L_{\mathrm{hf}}(f \diamond  \mathrm{XOR}_m)$ up to the stated loss, for every $f$.
+
+(iii) Monotone $f$. For monotone non-constant $f$, $L_{\mathrm{hf}}(f)$ equals the monotone formula size $L_{+}(f)$. This is known (\cite{IKLLMS19} for circuits; \cite{Juk21}); for formulas the proof is short. ($\le$) A monotone formula is monotone in the truth order on $T$; if $f$ is constant $b$ on $\mathrm{Res}(\alpha )$, comparing $\alpha $ with its all-$0$ and all-$1$ completions gives $F(\alpha ) = b$. ($\ge$) Let $F(x) = H(x, \bar x)$ be a constant-free hazard-free formula for $f$, with $H$ a positive formula in $2k$ variables, and let $F_+(x) = H(x, 1, \dots , 1)$. The map $\psi  : T \to  B$, $\psi (0) = 0$, $\psi (u) = \psi (1) = 1$, is a lattice homomorphism. For $a \in  B^k$ let $\alpha _i = u$ if $a_i = 1$ and $\alpha _i = 0$ if $a_i = 0$; then $\psi (\alpha _i) = a_i$ and $\psi (\neg \alpha _i) = 1$, so $\psi (F(\alpha )) = F_+(a)$. If $f(a) = 0$, every resolution of $\alpha $ is below $a$, so $\tilde f(\alpha ) = 0$, $F(\alpha ) = 0$ and $F_+(a) = 0$. If $f(a) = 1$, then $F_+(a) \ge  H(a, \bar a) = 1$. So $F_+$ computes $f$, and after constant propagation it is a monotone formula with at most $L(F)$ leaves. The same argument shows $L_{\mathrm{hf}}(f) \ge  L_{+}(f^{\nabla})$ for arbitrary $f$, where $f^{\nabla}(a) = \max_{b \le  a} f(b)$ is the upward closure (compare \cite{Juk21}).
+For monotone $f$, Theorem S therefore reads $L_{\mathrm{hf}}(f \diamond  \mathrm{XOR}_m) \ge  c \cdot  m^{2} \cdot  L_{+}(f)/polylog$. This does not conflict with the existence of small non-monotone formulas for $f$: substituting parity formulas into a formula for $f$ that has hazards yields a formula for $f \diamond  \mathrm{XOR}_m$ that has hazards (embed a hazard of the outer formula in the first variable of each block, the others set to $0$).
+
+(iv) Standard formulas. Running the proof of Theorem S with $L$ in place of $L_{\mathrm{hf}}$ (any Boolean-equivalent simplification is then allowed) gives $L(f \diamond  \mathrm{XOR}_m) \ge  c \cdot  m^{2} \cdot  L(f)/[(\log_2  2k)^{2} (\log_2  2m)^{3/2}]$. With the parameters of Andreev's function, $k = \log n$, $m = n/\log n$, $L(f) = Ω(n/\log \log n)$, this is $Ω(n^{3}/((\log n)^{7/2} (\log \log n)^{3}))$, which is exactly \cite[Theorem 8.1]{Has98}. So the bound claims nothing beyond what shrinkage is known to give for standard formulas; for standard formulas the stronger statement with constant loss is known \cite[Lemma 7.1]{Tal14}.
+
+(v) A function with $L_{\mathrm{hf}}$ much larger than $L$. Let \texttt{PERM\_r} on $k = r^{2}$ variables accept exactly the permutation matrices. It has a De Morgan formula with at most $2k^{3/2}$ leaves (every row contains a $1$, and no column contains two $1$s). Its upward closure is the bipartite perfect matching function, whose monotone formula size is $2^{Ω(r)}$ by the monotone depth lower bound of Raz and Wigderson \cite{RW92}; so $L_{\mathrm{hf}}(\mathrm{PERM}_r) \ge  2^{Ω(\sqrt{k})}$ by (iii). Then $L(\mathrm{PERM}_r \diamond  \mathrm{XOR}_m) \le  8 k^{3/2} m^{2}$, whereas Theorem S gives $L_{\mathrm{hf}}(\mathrm{PERM}_r \diamond  \mathrm{XOR}_m) \ge  c \cdot  m^{2} \cdot  2^{Ω(\sqrt{k})}/polylog$, consistent with the upper bound $4m^{2} \cdot  L_{\mathrm{hf}}(\mathrm{PERM}_r)$. It is worth separating, in such an example, what the restriction argument alone gives and what Theorem S adds: $L_{\mathrm{hf}}(f \diamond  \mathrm{XOR}_m) \ge  L_{\mathrm{hf}}(f)$ already follows from a restriction (Step 1 of the proof of Theorem S), which accounts for the exponential part; Theorem S adds the factor $m^{2}$, which the trivial transfer $L_{\mathrm{hf}} \ge  L$ cannot give when $L_{\mathrm{hf}}(f)$ is much larger than $L(f)$.
+
+(vi) Degenerate parameters. For $m = 1$ the theorems reduce to $L_{\mathrm{hf}}(f) \ge  c' L_{\mathrm{hf}}(f)$. For $k = 1$ they give $L(\mathrm{XOR}_m) \ge  c m^{2}/(\log_2  2m)^{3/2}$, weaker than Khrapchenko's bound.
+
+\section{Limits}
+
+What this note does not claim.
+
+\begin{itemize}
+\item The strong form (Theorem S, Corollary S$'$) relies on Theorem H, i.e. on \cite[Theorem 7.1]{Has98} as a statement about the syntactically simplified formula. We did not re-verify its proof, and the machine-checked version of the strong form is conditional on a formal statement of Theorem H as a hypothesis (Section 9). Only Theorem W and Corollary W$'$ are proved without an external theorem.
+\item Theorem W is asymptotic. With the constants obtained ($C = 31$ in Section 6, $C = 40$ in the machine-checked proof) it exceeds the elementary bound $\max(L_{\mathrm{hf}}(f), m^{2})$ only for very large $k$ and $m$ (Remark 6.8); we make no claim that it improves on known bounds for parameters of practical size. Theorem S does not have this limitation, but relies on Theorem H.
+\item We do not remove the factor $(\log_2  2m)^{3/2}$, and we do not substitute the bound of \cite{Tal14} for Theorem H (Section 1.3, Remark 8.2).
+\item The principle behind Lemma R is not claimed as a contribution of this note (Section 1.3). Lemma R is also one-directional: it is false that Boolean-equivalent simplifications, or Boolean-equivalent rewritings that reduce the number of leaves, preserve hazard-freeness (Remark 3.2).
+\item Corollaries S$'$ and W$'$ require the convention $L_{\mathrm{hf}}(constant) = 0$.
+\item We do not adapt the Karchmer--Wigderson structure theorem of Dinur and Meir to the hazard-free game; whether that proof can be adapted is not addressed. The affirmative answer given here is by shrinkage (status: as stated in the abstract; the strong form relies on Theorem H).
+\item The results are about formulas (trees) and about the inner function $\mathrm{XOR}_m$ only. Lemma R itself holds for circuits, but the shrinkage and charging arguments do not. Nothing is claimed about circuit size, about depth additivity, about the KRW conjecture, or about the hazard-free KRW conjectures of \cite{LS25} (Conjectures 1.28 and 1.29 in arXiv version v3) for general inner functions.
+\item For Andreev's function the results give nothing beyond what is already noted in \cite[Section 4.1]{LS25}: since $\mathrm{size}_F^u \ge  \mathrm{size}_F$, the lower bound $Ω(n^{3}/(log^{2} n \log \log n))$ of \cite{Tal14} holds in the hazard-free setting. Using the known counting lower bound $\max_f L_{\mathrm{hf}}(f) \ge  \max_f L(f) = Ω(2^k/\log k)$ for $k$-bit functions, the unconditional bound obtained by applying Theorem S to Andreev's function is weaker than this by logarithmic factors. (The maximum of $L_{\mathrm{hf}}$ over $k$-bit functions is not known; see the open problems in \cite{LS25}.)
+\item No priority claim is made (Section 1.3).
+\end{itemize}
+
+\medskip\noindent\textbf{Remark 8.1} (the method). Any shrinkage or simplification argument for Boolean formulas in which every rewriting step is either a three-valued identity or an information-order refinement transfers to hazard-free formulas by Lemma R. Arguments that replace a subformula by a smaller Boolean-equivalent one, without control of the information order, do not transfer by this route.
+
+\medskip\noindent\textbf{Remark 8.2} (open point). We have not examined whether the proof of the logarithm-free shrinkage bound in \cite{Tal14}, or another proof of a bound of that type, can be read as producing a specific formula for $h|\rho $ by refinements of the given one. If so, Lemma R would apply, and the logarithmic factor $(\log_2  \min(1/p, L))^{3/2}$ in Corollary S$'$, and hence the factor $(\log_2  2m)^{3/2}$ in Theorem S, would disappear. For standard formulas, \cite[Lemma 7.1]{Tal14} has no loss depending on $k$ either; we do not know whether a hazard-free analogue of that lemma holds.
+
+\section{Formalization status}
+
+The argument has been formalized in Lean 4 with Mathlib (directory \texttt{lean/HazardFree/}, 41 files; the definitions and main statements are collected in \texttt{Statement.lean}). All formal theorems named below are free of \texttt{sorry} and depend only on the standard axioms ($propext$, $Classical.choice$, $Quot.sound$). We use two labels. Machine-checked: the formal proof is accepted by Lean. Statement-level audit: the formal statement, with its definitions unfolded, has been compared with the statement of this note and with the sources, independently of the proof. For each item we state the scope; outside the stated scope nothing is claimed.
+
+(1) The refinement part. Lemma R, the fact that each of Håstad's six rules is an information-order refinement and its closure under sequences of rule applications (Propositions 4.1 and 4.2), the fact that the simplified formula after a restriction is a hazard-free formula for the restricted function (Corollary 4.3, first sentence), the composition identity and the universal upper bound (Fact 2.8). Main formal theorems: \texttt{lemmaR}, \texttt{hastad\_restrict\_isHF}, \texttt{hfExt\_compose}, \texttt{isHF\_compose}. Machine-checked, with statement-level audit. Scope: formulas that are trees with negations at the leaves.
+
+(2) The weak form. Theorem W and Corollary W$'$, unconditionally (\texttt{theoremW : TheoremW}, \texttt{corWPrime : CorWPrime}, statements in \texttt{Statement.lean}), and the same two statements for the syntax of \cite{LS25} in which internal negations are allowed (\texttt{theoremW\_sizeFu}, \texttt{corWPrime\_raw}, using \texttt{sizeFu\_eq\_Lhf}). Machine-checked, with statement-level audit; no external theorem is assumed. The proofs are carried out entirely inside the proof assistant; the lemmas of Section 6 and the facts of Section 2 that they use are proved there and are not assumed.
+
+(3) The quantity exactly as defined in \cite{LS25} and the form of the question. The minimum number of leaves over hazard-free formulas whose leaves are input variables only (\texttt{sizeFuA}), its agreement with the other conventions for non-constant functions (\texttt{sizeFuA\_eq\_sizeFu}, \texttt{sizeFuA\_eq\_Lhf}), and the inequality in the form of the question of Section 1.1, that is, Theorem 7.3 with $\mathrm{size}_F$ replaced by $\mathrm{size}_F^u$ in all three places (\texttt{theoremW\_question}, \texttt{theoremW\_questionA}). These statements are unconditional. Machine-checked, with statement-level audit.
+
+(4) The strong form, conditionally. Theorem S and Corollary S$'$ are machine-checked only as implications from a formal statement of Theorem H: \texttt{theoremS\_of\_hastad : HastadShrinkage $\to$ TheoremS} and \texttt{corSPrime\_of\_hastad : HastadShrinkage $\to$ CorSPrime} (statements in \texttt{Statement.lean}), together with variants in the quantities of \cite{LS25}. Here \texttt{HastadShrinkage} is a hypothesis, not an axiom: it says that there is a constant $C_H > 0$ such that, over every finite set of variables, every constant-free formula $F$ with at least one leaf admits, for each restriction $\rho $, a formula $G(\rho )$ reachable from $F|\rho $ by applications of the formalized rules, with $\Sigma _\rho  w_p(\rho ) \cdot  L(G(\rho )) \le  C_H \cdot  [p^{2} (1 + (\log_2  \min(1/p, L(F)))^{3/2}) L(F) + p\sqrt{L}(F)]$ for all $0 < p < 1$. Machine-checked only conditionally, as implications from this hypothesis; the formal statements (including \texttt{HastadShrinkage} itself, the variants in the quantities of \cite{LS25}, and the range $0 < p \le  1$ in \texttt{CorSPrime}) have a statement-level audit. Scope and caveats:
+
+\begin{itemize}
+\item This is not an unconditional formal proof of Theorem S or Corollary S$'$. Theorem H itself is not formalized.
+\item That the hypothesis \texttt{HastadShrinkage} follows from \cite[Theorem 7.1]{Has98} rests on one reading made outside Lean: that the simplification procedure of \cite[Section 3]{Has98} is a sequence of applications of the formalized rules. The statement-level audit compared this reading with the author's version of \cite{Has98} and found that it holds.
+\item The hypothesis has been tested on a single instance only (it holds for a one-variable formula). This does not show that the hypothesis as a whole can be satisfied; that is the content of Håstad's theorem.
+\end{itemize}
+
+Layout. \texttt{Statement.lean} (imports Mathlib only) contains every definition used in the main formal statements, and the statements themselves as $Prop$s. \texttt{Challenge.lean} restates the main theorems on top of \texttt{Statement.lean} alone, with \texttt{sorry}. \texttt{Axioms.lean} checks that the proved theorems have exactly these types and prints their axioms.
+
+How the formal statements read. In (1), (2) and (4) formulas are binary trees with negations at the leaves, and constant leaves are allowed. $L_{\mathrm{hf}}(g)$ is the least number of literal leaves of a formula that computes $\tilde g$ (an infimum over the natural numbers; every function of finitely many variables has such a formula). The restricted function $h|\rho $ is regarded as a function of all the variables that ignores the fixed ones; that this gives the same $L_{\mathrm{hf}}$ as the function on the live variables alone is a formal theorem (\texttt{Lhf\_restrictFn\_eq\_restrictSubFn}).
+
+\begin{itemize}
+\item \texttt{CorWPrime}: for every finite set of variables, every $h$, every formula $F$ computing $\tilde h$ with $s$ literal leaves and depth $d$, and every $0 < p < 1$, with $q = 2p/(1-p)$: $\Sigma _\rho  w_p(\rho ) \cdot  L_{\mathrm{hf}}(h|\rho ) \le  (q/2)\sqrt{s} + (q^{2}/8) \cdot  d(d+2) \cdot  s$. Here the sum is over all restrictions $\rho $ and $w_p(\rho )$ is the product, over the variables, of $p$ for a live variable and $(1-p)/2$ for a fixed one. So the expectation is a weighted finite sum, and no library of probability theory is used. ($h$ is not required to be non-constant.)
+\item \texttt{TheoremW}: there is a real $C > 0$ such that for all $k, m \ge  1$ and every non-constant $f : \{0,1\}^k \to  \{0,1\}$: $L_{\mathrm{hf}}(f) \cdot  m^{2} / 2^{C\sqrt{k + \log_2 (m+1)}} \le  L_{\mathrm{hf}}(f \diamond  \mathrm{XOR}_m)$.
+\item \texttt{TheoremS}: there is a real $c > 0$ such that for all $k, m \ge  1$ and every non-constant $f : \{0,1\}^k \to  \{0,1\}$: $c \cdot  m^{2} \cdot  L_{\mathrm{hf}}(f) / [(\log_2  2k)^{2} (\log_2  2m)^{3/2}] \le  L_{\mathrm{hf}}(f \diamond  \mathrm{XOR}_m)$. \texttt{CorSPrime} is Corollary S$'$ with the expectation written as the same weighted finite sum, for $0 < p \le  1$.
+\end{itemize}
+
+The constant. The witness in the machine-checked proof of Theorem W is $C = 40$, not the $C = 31$ of Section 6. The formal proof rearranges three steps of the argument (the counting in the balancing recursion, the choice of the restriction parameter, and the form of the probability and charging lemmas) into a form that is convenient in Lean, and this changes the constant. Both are proofs of the same statement, which asserts only the existence of $C$. For what constants of this size mean, see Remark 6.8.
+
+Outside the formalization, or not established by it:
+
+\begin{itemize}
+\item an unconditional formal proof of Theorem S or Corollary S$'$;
+\item circuits (directed acyclic graphs); all formal statements are about trees;
+\item for trees with internal negations, the equivalence between ``has no hazard'' and ``computes the hazard-free extension'' (it is a formal theorem for trees with negations at the leaves; for the general syntax we rely on the definition as stated in \cite{LS25});
+\item a lower bound $L(\mathrm{XOR}_m) \ge  m^{2}$ (Khrapchenko's theorem is not formalized; the formal statement in the form of the question uses only the upper bound on $L_{\mathrm{hf}}(\mathrm{XOR}_m)$);
+\item the comparison with the typeset journal versions of \cite{Has98} and \cite{LS25}; the formal statements were compared with the author's version of \cite{Has98} and with the arXiv version of \cite{LS25};
+\item whether the proof of Dinur and Meir adapts to the hazard-free setting, which the formalization does not address.
+\end{itemize}
+
+The formalization shows that the formal statements listed in (1)--(4) hold in the stated scopes. It does not by itself show that the question of \cite{LS25} was open, and we draw no conclusion of that kind from it.
+
+\section{How this note was checked}
+
+The derivations were developed with AI assistance (Claude by Anthropic). The statements and proofs were checked by independent adversarial checks by AI agents of the same model family and by a cross-family check (Gemini by Google), which included exhaustive computer checks of small cases; the standalone verifier $verify.py$ in this repository repeats checks of this kind independently. The Lean formalization and its statement-level audit are described in Section 9. No human expert has reviewed the proofs, and the note is not peer-reviewed. In our literature search we did not find a published statement answering the question of \cite{LS25} quoted in Section 1.1; we make no priority claim.
+

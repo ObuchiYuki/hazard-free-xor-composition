@@ -1,0 +1,38 @@
+cff-version: 1.2.0
+message: "If you use this result, please cite it as below."
+type: software
+title: "Shrinkage of Hazard-Free De Morgan Formulas, and Composition with Parity"
+abstract: >-
+  Hastad's syntactic simplification rules for De Morgan formulas, including
+  the one-variable rules in their general form and under recursive
+  application, are refinements in the information order of Kleene's
+  three-valued logic, so they preserve hazard-freeness. Consequently
+  hazard-free formula size L_hf satisfies Hastad's shrinkage bound, and
+  L_hf(f o XOR_m) >= c m^2 L_hf(f) / [(log 2k)^2 (log 2m)^{3/2}] for every
+  non-constant f on k bits; this strong form relies on Hastad's Theorem 7.1
+  (1998), which is not re-proved. Without any external theorem,
+  L_hf(f o XOR_m) >= L_hf(f) m^2 / 2^{C sqrt(k + log(m+1))}. Either bound
+  gives an affirmative answer to the inequality question of London Arazi and
+  Shpilka on replacing formula size by hazard-free formula size in the parity
+  composition theorem of Dinur and Meir. The weak form is machine-checked in
+  Lean 4 without external theorems; the strong form only as an implication
+  from a formal hypothesis stating Hastad's theorem. Developed with AI
+  assistance and checked by AI models of two families; not peer-reviewed.
+authors:
+  - given-names: Yuki
+    family-names: Obuchi
+version: 1.0.0
+date-released: 2026-12-08
+repository-code: "https://github.com/ObuchiYuki/hazard-free-xor-composition"
+url: "https://github.com/ObuchiYuki/hazard-free-xor-composition"
+license:
+  - MIT
+  - CC-BY-4.0
+keywords:
+  - hazard-free formulas
+  - Kleene logic
+  - shrinkage
+  - random restrictions
+  - block composition
+  - formula lower bounds
+  - Lean 4

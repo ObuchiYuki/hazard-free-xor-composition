@@ -1,0 +1,23 @@
+{
+  "challenge_module": "HazardFree.Challenge",
+  "solution_module": "HazardFree.Axioms",
+  "theorem_names": [
+    "HazardFree.lemmaR_ctx",
+    "HazardFree.hastad_restrict_isHF",
+    "HazardFree.corWPrime",
+    "HazardFree.theoremW",
+    "HazardFree.theoremW_sizeFu",
+    "HazardFree.corWPrime_raw",
+    "HazardFree.theoremW_question",
+    "HazardFree.theoremW_questionA",
+    "HazardFree.sizeFuA_eq_Lhf",
+    "HazardFree.Lhf_restrictFn_eq_restrictSubFn",
+    "HazardFree.theoremS_of_hastad",
+    "HazardFree.corSPrime_of_hastad",
+    "HazardFree.theoremS_sizeFu_of_hastad",
+    "HazardFree.theoremS_sizeFuA_of_hastad",
+    "HazardFree.corSPrime_sizeFu_of_hastad"
+  ],
+  "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"],
+  "enable_nanoda": true
+}

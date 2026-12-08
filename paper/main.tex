@@ -1,0 +1,38 @@
+% Compile with LuaLaTeX (latexmk -lualatex main.tex): the text uses Unicode symbols.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmathfont{Latin Modern Math}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Shrinkage of hazard-free De Morgan formulas, and composition with parity},
+  pdfauthor={Yuki Obuchi},
+  pdfsubject={Hazard-free formula complexity},
+  pdfkeywords={hazard-free formulas, Kleene logic, shrinkage, random restrictions, block composition, parity, formula lower bounds, Lean 4},
+  pdfcreator={LaTeX},
+}
+\title{Shrinkage of hazard-free De Morgan formulas,\\ and composition with parity}
+\author{Yuki Obuchi}
+\date{Research note, first published 2026-12-08\\ \small \url{https://github.com/ObuchiYuki/hazard-free-xor-composition}}
+\begin{document}
+\maketitle
+\begin{abstract}
+\input{abstract.tex}
+\end{abstract}
+
+\input{body.tex}
+
+\section*{Acknowledgments}
+The arguments, their proofs and the Lean formalization were drafted and checked with the help of AI assistants (Claude by Anthropic for drafting, the search for proofs, the checks and the Lean formalization; Gemini by Google for the cross-family checks). No human expert has reviewed them.
+
+\section*{References}
+\input{refsnote.tex}
+\renewcommand{\refname}{\vspace{-2em}}
+\input{refs.tex}
+
+\vfill
+\noindent\small This note is licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0). The accompanying code is MIT-licensed.
+\end{document}

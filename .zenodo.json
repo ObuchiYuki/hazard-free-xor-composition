@@ -1,0 +1,60 @@
+{
+  "title": "Shrinkage of Hazard-Free De Morgan Formulas, and Composition with Parity",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "description": "<p>H&aring;stad's syntactic simplification rules for De Morgan formulas, including the one-variable rules in their general form and under recursive application, are refinements in the information order of Kleene's three-valued logic, so they preserve hazard-freeness. Consequently hazard-free formula size L<sub>hf</sub> satisfies H&aring;stad's shrinkage bound, and L<sub>hf</sub>(f &#9671; XOR<sub>m</sub>) &ge; c&middot;m<sup>2</sup>&middot;L<sub>hf</sub>(f) / [(log 2k)<sup>2</sup> (log 2m)<sup>3/2</sup>] for every non-constant f on k bits; this strong form relies on H&aring;stad's Theorem 7.1 (1998), which is not re-proved. Without any external theorem, L<sub>hf</sub>(f &#9671; XOR<sub>m</sub>) &ge; L<sub>hf</sub>(f)&middot;m<sup>2</sup> / 2<sup>C&radic;(k + log(m+1))</sup>. Either bound gives an affirmative answer to the inequality question of London Arazi and Shpilka on replacing formula size by hazard-free formula size in the parity composition theorem of Dinur and Meir; the Karchmer&ndash;Wigderson method of Dinur and Meir is not adapted, and nothing is claimed for other inner functions or for circuits. The weak form is machine-checked in Lean 4 without external theorems; the strong form only as an implication from a formal hypothesis stating H&aring;stad's theorem. Developed with AI assistance and checked by AI models of two families; not peer-reviewed.</p>",
+  "creators": [
+    {
+      "name": "Obuchi, Yuki"
+    }
+  ],
+  "license": "cc-by-4.0",
+  "access_right": "open",
+  "keywords": [
+    "hazard-free formulas",
+    "Kleene logic",
+    "shrinkage",
+    "random restrictions",
+    "block composition",
+    "formula lower bounds",
+    "Lean 4"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "arXiv:2411.09026",
+      "relation": "cites",
+      "scheme": "arxiv",
+      "resource_type": "publication-article"
+    },
+    {
+      "identifier": "10.1145/3811821",
+      "relation": "cites",
+      "scheme": "doi",
+      "resource_type": "publication-article"
+    },
+    {
+      "identifier": "10.1137/S0097539794261556",
+      "relation": "cites",
+      "scheme": "doi",
+      "resource_type": "publication-article"
+    },
+    {
+      "identifier": "10.1007/s00037-017-0159-x",
+      "relation": "cites",
+      "scheme": "doi",
+      "resource_type": "publication-article"
+    },
+    {
+      "identifier": "https://github.com/ObuchiYuki/hazard-free-xor-composition",
+      "relation": "isSupplementedBy",
+      "scheme": "url",
+      "resource_type": "software"
+    }
+  ],
+  "references": [
+    "J. Håstad. The shrinkage exponent of de Morgan formulas is 2. SIAM Journal on Computing 27(1) (1998), 48-64.",
+    "L. London Arazi, A. Shpilka. On the complexity of hazard-free formulas. ACM Transactions on Computation Theory 18(2), Article 17 (2026). arXiv:2411.09026.",
+    "I. Dinur, O. Meir. Toward the KRW composition conjecture: cubic formula lower bounds via communication complexity. Computational Complexity 27(3) (2018), 375-462."
+  ],
+  "version": "1.0.0"
+}
